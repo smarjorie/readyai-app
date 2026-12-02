@@ -678,6 +678,8 @@ table.tbl{width:100%;border-collapse:collapse;font-size:13px}
 .ai-tab:hover{background:var(--surface-2)}
 .ai-tab.on{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
 .ai-tab small{color:var(--muted);font-size:12px}
+.wa-prev{white-space:pre-wrap;font-size:13px;line-height:1.5;color:var(--ink);background:#e7f8e1;border:1px solid #cfeac5;border-radius:10px 10px 10px 2px;padding:10px 12px;max-height:300px;overflow:auto}
+:root.rdy-dark .wa-prev{background:#173b2a;border-color:#22533b}
 .ai-note{font-size:12.5px;color:var(--muted-2);background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:flex;gap:10px;align-items:flex-start;line-height:1.5}
 .ai-note svg{margin-top:2px;color:var(--good)}
 .goal-opt{display:flex;gap:10px;align-items:flex-start;text-align:left;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);cursor:pointer;transition:border-color .15s,box-shadow .15s}
@@ -2933,7 +2935,50 @@ function PaceBar({ pace }) {
   return html`<span className="roasbar" title=${pct(pace, 0) + " do orçamento usado · " + pct(MONTH_ELAPSED, 0) + " do mês"}>
     <i style=${{ width: Math.min(pace, 1) * 100 + "%", background: Math.abs(over) > .2 ? "var(--warn)" : "var(--accent)" }}></i><u style=${{ left: MONTH_ELAPSED * 100 + "%" }}></u></span>`;
 }
+// número de WhatsApp digitado → só dígitos com DDI. Sem DDI e com 10 ou 11 dígitos, assume Brasil (55).
+function waNumber(v) {
+  const d = String(v || "").replace(/\D/g, "");
+  if (!d) return "";
+  if (!String(v).trim().startsWith("+") && (d.length === 10 || d.length === 11)) return "55" + d;
+  return d;
+}
+// Envio do status da carteira pelo WhatsApp da própria pessoa: sem API por enquanto, abre a conversa
+// (wa.me) com a mensagem pronta e ela só toca em enviar. Guarda o último número neste navegador.
+function WaReport({ text, defPhone, onClose, toast }) {
+  const [to, setTo] = useState(() => store.get("readyai_wa_to", "") || defPhone || "");
+  const num = waNumber(to);
+  const ok = num.length >= 12 && num.length <= 15;
+  const [err, setErr] = useState(null);
+  useEffect(() => { const k = e => { if (e.key === "Escape") onClose(); }; document.addEventListener("keydown", k); return () => document.removeEventListener("keydown", k); }, []);
+  const submit = e => {
+    e.preventDefault();
+    if (!ok) { setErr("Confira o número: DDD e celular, como (11) 98765-4321. Para fora do Brasil, comece com + e o código do país."); return; }
+    store.set("readyai_wa_to", to.trim());
+    window.open("https://wa.me/" + num + "?text=" + encodeURIComponent(text), "_blank", "noopener,noreferrer");
+    toast && toast("WhatsApp aberto com o status da carteira. É só tocar em enviar.");
+    onClose();
+  };
+  return html`<${Fragment}><div className="drawer-bg" style=${{ zIndex: 60 }} onClick=${onClose}></div>
+    <aside className="drawer" style=${{ zIndex: 61 }} role="dialog" aria-modal="true" aria-label="Enviar status da carteira pelo WhatsApp"><form onSubmit=${submit} style=${{ display: "flex", flexDirection: "column", height: "100%" }}>
+      <div className="drawer-head"><div><div className="eyebrow">Relatório da carteira</div><h2 style=${{ fontSize: 20, fontWeight: 700 }}>Enviar status pelo WhatsApp</h2>
+        <div className="card-sub">Informe o número que vai receber o resumo de hoje.</div></div>
+        <button type="button" className="btn btn-ghost btn-sm" onClick=${onClose} aria-label="Fechar"><${Icon} n="x" /></button></div>
+      <div className="drawer-body">
+        <div className="field"><label htmlFor="wa-to">WhatsApp de quem recebe</label>
+          <input id="wa-to" className="input" type="tel" inputMode="tel" autoComplete="tel" placeholder="(11) 98765-4321" value=${to} onInput=${e => { setTo(e.target.value); setErr(null); }} autoFocus=${true} />
+          <span className="card-sub">Com DDD. Para fora do Brasil, comece com + e o código do país.</span></div>
+        ${err ? html`<div className="err" role="alert">${err}</div>` : null}
+        <div className="field"><label>Mensagem</label><div className="wa-prev">${text}</div></div>
+        <div className="ai-note"><${Icon} n="msg" s=${15} /><div>Por enquanto o envio sai do seu WhatsApp: a conversa abre com a mensagem pronta e você toca em enviar. O envio automático entra quando a API do WhatsApp estiver conectada.</div></div>
+      </div>
+      <div className="drawer-foot">
+        <button type="button" className="btn btn-line" onClick=${onClose}>Cancelar</button>
+        <button className="btn btn-primary" type="submit" disabled=${!num}><${Icon} n="send" s=${14} />Abrir no WhatsApp</button>
+      </div>
+    </form></aside><//>`;
+}
 function Portfolio({ chat, openClient, toast, agency, rows, user }) {
+  const [wa, setWa] = useState(false);
   const [f, setF] = useState("all"); const [sort, setSort] = useState("prio"); const [done, setDone] = useState({}); const [exp, setExp] = useState({}); const [more, setMore] = useState(false);
   const all = rows.flatMap(r => r.issues.map((i, k) => ({ ...i, client: r.name, cid: r.id, key: r.id + k })));
   const count = t => all.filter(i => i.t === t).length;
@@ -2954,9 +2999,18 @@ function Portfolio({ chat, openClient, toast, agency, rows, user }) {
   const hi = firstName(user && user.name), blocks = count("block");
   const todayLine = left === 0 ? "Nada pendente hoje: a carteira está em dia." : "Hoje " + left + (left === 1 ? " item pede" : " itens pedem") + " a sua atenção" + (blocks ? ", " + blocks + " com entrega travada." : ".");
   const chIcon = ch => html`<span className="ch-dot" style=${{ background: CH[ch].color }}></span>`;
+  const waText = () => {
+    const open = all.filter(i => !done[i.key]).sort((a, b) => ISSUE[a.t].rank - ISSUE[b.t].rank);
+    const lines = tiles.filter(x => x.t === "waste" ? waste > 0 : x.n > 0).map(x => "• " + ISSUE[x.t].short + ": " + x.n + " " + x.unit);
+    return ["*Status da carteira · " + agency + "*", new Date().toLocaleDateString("pt-BR"), "",
+      rows.length + (rows.length === 1 ? " cliente · " : " clientes · ") + (open.length === 0 ? "nada pendente hoje" : open.length + (open.length === 1 ? " pendência hoje" : " pendências hoje")),
+      ...lines,
+      ...(open.length ? ["", "*Primeiro a resolver*", ...open.slice(0, 3).map((i, k) => (k + 1) + ". " + i.client + " · " + i.text)] : []),
+      "", "Enviado pela metrikabr"].join("\n");
+  };
   return html`<div className="stack">
     <${PageHead} title=${hi ? hi + ", esta é a sua carteira de clientes" : "Carteira de clientes"} sub=${(isReal ? rows.length + (rows.length === 1 ? " conta de anúncio da Meta" : " contas de anúncio da Meta") + " da " + agency + ", cada uma como um cliente. " : rows.length + " clientes e " + nAcc + " contas de anúncio da " + agency + ". ") + todayLine}
-      right=${html`<button className="btn btn-primary" onClick=${() => toast(rows.length + " relatórios agendados com a marca da " + agency + " (simulação)")}><${Icon} n="send" s=${14} />Enviar relatórios da carteira</button>`} />
+      right=${html`<button className="btn btn-primary" onClick=${() => setWa(true)}><${Icon} n="send" s=${14} />Enviar relatórios da carteira</button>`} />
     <div className="ops">${tiles.map(x => { const I = ISSUE[x.t]; const on = f === x.t; return html`<button key=${x.t} type="button" className=${"op" + (on ? " on" : "")} style=${{ "--sev": I.c }} onClick=${() => setF(on ? "all" : x.t)} aria-pressed=${on}>
       <span className="op-top"><span className="op-ico"><${Icon} n=${I.icon} s=${15} /></span>${I.short}</span>
       <span className="op-n num">${x.n} <small>${x.unit}</small></span><span className="op-d">${x.d}</span></button>`; })}</div>
@@ -2994,6 +3048,7 @@ function Portfolio({ chat, openClient, toast, agency, rows, user }) {
           ${a.issue ? html`<span className=${"pill " + ISSUE[a.issue.t].pill}>${a.issue.text}</span>` : html`<span className="pill pill-good"><span className="dot"></span>Entregando</span>`}</div>`)}</div></td></tr>` : null}
       <//>`)}</tbody></table></div></div>
     <p className="demo-note"><${Icon} n="eye" s=${13} />${isReal ? "Contas lidas pelo token da Meta. O ritmo do mês aparece quando houver orçamento mensal por cliente." + dt(" Google Ads e TikTok entram na carteira na próxima etapa.", "") : "Carteira de exemplo. Conecte o token da Meta em Integrações da agência para ver as contas reais."}</p>
+    ${wa ? html`<${WaReport} text=${waText()} defPhone=${user && user.phone} onClose=${() => setWa(false)} toast=${toast} />` : null}
   </div>`;
 }
 
