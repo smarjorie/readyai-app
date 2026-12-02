@@ -1647,6 +1647,8 @@ function StatusPill({ s }) {
 function Toggle({ on, onChange, disabled, label }) {
   return html`<button type="button" role="switch" aria-checked=${on} aria-label=${label} disabled=${disabled} className=${"toggle" + (on ? " on" : "")} onClick=${() => !disabled && onChange(!on)}></button>`;
 }
+// primeiro nome para títulos pessoais ("Camila, esta é a sua carteira"); vazio se não houver nome
+function firstName(name) { return (name || "").trim().split(" ")[0]; }
 function PageHead({ title, sub, right }) {
   return html`<div className="page-head"><div><h1>${title}</h1>${sub ? html`<p>${sub}</p>` : null}</div>${right || null}</div>`;
 }
@@ -2931,7 +2933,7 @@ function PaceBar({ pace }) {
   return html`<span className="roasbar" title=${pct(pace, 0) + " do orçamento usado · " + pct(MONTH_ELAPSED, 0) + " do mês"}>
     <i style=${{ width: Math.min(pace, 1) * 100 + "%", background: Math.abs(over) > .2 ? "var(--warn)" : "var(--accent)" }}></i><u style=${{ left: MONTH_ELAPSED * 100 + "%" }}></u></span>`;
 }
-function Portfolio({ chat, openClient, toast, agency, rows }) {
+function Portfolio({ chat, openClient, toast, agency, rows, user }) {
   const [f, setF] = useState("all"); const [sort, setSort] = useState("prio"); const [done, setDone] = useState({}); const [exp, setExp] = useState({}); const [more, setMore] = useState(false);
   const all = rows.flatMap(r => r.issues.map((i, k) => ({ ...i, client: r.name, cid: r.id, key: r.id + k })));
   const count = t => all.filter(i => i.t === t).length;
@@ -2949,9 +2951,11 @@ function Portfolio({ chat, openClient, toast, agency, rows }) {
   const list = rows.filter(r => f === "all" || r.issues.some(i => i.t === f))
     .sort((a, b) => sort === "spend" ? b.t.spend - a.t.spend : sort === "roas" ? (b.t.roas / b.target || 0) - (a.t.roas / a.target || 0) : a.health - b.health);
   const isReal = rows.length > 0 && rows[0].live;
+  const hi = firstName(user && user.name), blocks = count("block");
+  const todayLine = left === 0 ? "Nada pendente hoje: a carteira está em dia." : "Hoje " + left + (left === 1 ? " item pede" : " itens pedem") + " a sua atenção" + (blocks ? ", " + blocks + " com entrega travada." : ".");
   const chIcon = ch => html`<span className="ch-dot" style=${{ background: CH[ch].color }}></span>`;
   return html`<div className="stack">
-    <${PageHead} title="Carteira de clientes" sub=${isReal ? agency + " · " + rows.length + (rows.length === 1 ? " conta de anúncio da Meta, lida" : " contas de anúncio da Meta, lidas") + " pelo token conectado. Cada conta aparece como um cliente." : agency + " · " + rows.length + " clientes e " + nAcc + " contas de anúncio conectadas pelos Business Managers" + dt(", pela conta MCC do Google e pelo Business Center do TikTok.", " da Meta.")}
+    <${PageHead} title=${hi ? hi + ", esta é a sua carteira de clientes" : "Carteira de clientes"} sub=${(isReal ? rows.length + (rows.length === 1 ? " conta de anúncio da Meta" : " contas de anúncio da Meta") + " da " + agency + ", cada uma como um cliente. " : rows.length + " clientes e " + nAcc + " contas de anúncio da " + agency + ". ") + todayLine}
       right=${html`<button className="btn btn-primary" onClick=${() => toast(rows.length + " relatórios agendados com a marca da " + agency + " (simulação)")}><${Icon} n="send" s=${14} />Enviar relatórios da carteira</button>`} />
     <div className="ops">${tiles.map(x => { const I = ISSUE[x.t]; const on = f === x.t; return html`<button key=${x.t} type="button" className=${"op" + (on ? " on" : "")} style=${{ "--sev": I.c }} onClick=${() => setF(on ? "all" : x.t)} aria-pressed=${on}>
       <span className="op-top"><span className="op-ico"><${Icon} n=${I.icon} s=${15} /></span>${I.short}</span>
@@ -3808,7 +3812,7 @@ function SetupHome({ user, company, st, live, periodR, onJump, onPicker, connect
     </aside>
   <//>`;
 }
-function PortfolioEmpty({ pf, hasToken, connect, agency }) {
+function PortfolioEmpty({ pf, hasToken, connect, agency, user }) {
   let blk;
   if (!hasToken) blk = html`<${EmptyBlock} icon="users" title=${"Conecte o token da Meta para montar a carteira da " + agency}
     acts=${html`<button className="btn btn-primary" onClick=${() => connect("meta")}><${Icon} n="plug" s=${14} />Conectar Meta Ads</button>`}
@@ -3821,7 +3825,7 @@ function PortfolioEmpty({ pf, hasToken, connect, agency }) {
   else blk = html`<${EmptyBlock} icon="users" tone="warn" title="O token não enxerga nenhuma conta de anúncio"
     acts=${html`<button className="btn btn-primary" onClick=${() => connect("meta")}>Revisar conexão</button>`}>
     <p>O token é válido, mas o usuário dele não tem acesso a contas de anúncio. No Business Manager, dê acesso às contas dos clientes ao usuário do sistema ou use outro token.</p><//>`;
-  return html`<div className="stack"><${PageHead} title="Carteira de clientes" sub=${agency + " · todas as contas de anúncio dos clientes num painel só."} />${blk}<${Ghost} kind="table" /></div>`;
+  return html`<div className="stack"><${PageHead} title=${(h => h ? h + ", vamos montar a sua carteira de clientes" : "Carteira de clientes")(firstName(user && user.name))} sub=${agency + " · todas as contas de anúncio dos clientes num painel só."} />${blk}<${Ghost} kind="table" /></div>`;
 }
 
 function AccountWait({ live, name, onBack, periodR, onJump, onPicker }) {
@@ -3978,13 +3982,13 @@ function ClientApp({ client, onLogout, impersonating, onBackToConsole, onUpdate,
   const emptyProps = { st: dataSt, live, periodR, onJump: jumpTo, onPicker: () => setPickerOpen(true), connect, company: accountName };
   if (!can) body = html`<${Locked} mod=${screen} plan=${client.plan} />`;
   else if (noData && DATA_SCREENS.includes(screen)) body = html`<${EmptyState} screen=${screen} ...${emptyProps} />`;
-  else if (screen === "portfolio" && noRows) body = html`<${PortfolioEmpty} pf=${pf} hasToken=${agencyMeta} connect=${connect} agency=${client.company} />`;
+  else if (screen === "portfolio" && noRows) body = html`<${PortfolioEmpty} pf=${pf} hasToken=${agencyMeta} connect=${connect} agency=${client.company} user=${client} />`;
   else if (screen === "overview") body = html`<${Overview} camps=${camps} days=${isLive ? live.days : demoDays(camps)} />`;
   else if (screen === "analytics") body = html`<${Analytics} camps=${camps} brk=${brk} />`;
   else if (screen === "campaigns") body = html`<${Campaigns} camps=${camps} setCamps=${setCamps} toast=${toast} chat=${chat} idle=${isLive ? live.idle : null} others=${isLive ? live.others : null} coverage=${isLive ? live.coverage : null} meta=${isLive ? brkMeta : null} period=${periodR} />`;
   else if (screen === "creatives") body = html`<${Creatives} camps=${camps} cre=${cre} meta=${isLive ? brkMeta : null} period=${periodR} />`;
   else if (screen === "report") body = html`<${Report} camps=${camps} toast=${toast} user=${client} account=${accountName} agency=${isAgency ? client.company : null} demo=${demo && !isLive} insights=${insights} />`;
-  else if (screen === "portfolio") body = html`<${Portfolio} chat=${chat} openClient=${openClient} toast=${toast} agency=${client.company} rows=${pfRows} />`;
+  else if (screen === "portfolio") body = html`<${Portfolio} chat=${chat} openClient=${openClient} toast=${toast} agency=${client.company} rows=${pfRows} user=${client} />`;
   else if (screen === "media") body = html`<${MediaPlanScreen} camps=${campsPlan} inp=${mediaIn} setInp=${setMediaIn} stale=${staleTxt} />`;
   else if (screen === "skills") body = html`<${Skills} chat=${chat} toast=${toast} demo=${demo} noData=${noData || (isAgency && noRows)} connect=${connect} />`;
   else if (screen === "insights") body = html`<${Insights} insights=${insights} chat=${chat} go=${go} />`;
