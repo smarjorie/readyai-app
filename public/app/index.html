@@ -381,8 +381,10 @@ table.tbl{width:100%;border-collapse:collapse;font-size:13px}
 .pend{display:inline-flex;gap:4px;flex-wrap:wrap}
 .pend .pill{height:22px;padding:0 7px}
 .ops{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
-@media (max-width:1380px){.ops{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media (max-width:700px){.ops{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+/* colunas pelo espaço da carteira, não da janela: com o copilot aberto sobram ~360px a menos */
+.pf{container:pf/inline-size}
+@container pf (max-width:1060px){.ops{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@container pf (max-width:560px){.ops{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
 .op{display:flex;flex-direction:column;gap:6px;text-align:left;padding:14px 14px 13px;border-radius:14px;background:var(--surface);border:1px solid var(--line);position:relative;overflow:hidden;transition:border-color .15s,box-shadow .15s}
 .op::before{content:"";position:absolute;left:0;top:0;right:0;height:3px;background:var(--sev)}
 .op:hover{border-color:var(--sev)}
@@ -390,7 +392,7 @@ table.tbl{width:100%;border-collapse:collapse;font-size:13px}
 .op-top{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:600;color:var(--muted-2)}
 .op-ico{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;color:var(--sev);background:color-mix(in srgb,var(--sev) 12%,transparent)}
 .op-n{font-size:24px;font-weight:700;letter-spacing:-.02em;line-height:1.1}
-.op-n small{font-size:12.5px;font-weight:500;color:var(--muted);letter-spacing:0}
+.op-n small{font-size:12.5px;font-weight:500;color:var(--muted);letter-spacing:0;white-space:nowrap}
 .op-d{font-size:12px;color:var(--muted);line-height:1.35}
 .queue{padding:4px 0 6px;overflow:hidden}
 .queue-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:14px 18px 10px}
@@ -405,7 +407,7 @@ table.tbl{width:100%;border-collapse:collapse;font-size:13px}
 .q-client{font-weight:600;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .q-text{display:flex;align-items:center;gap:7px;color:var(--muted-2);min-width:0}
 .q-acts{justify-self:end}
-@media (max-width:900px){.q-row{grid-template-columns:22px minmax(0,1fr) auto;row-gap:4px}.q-row .pill{grid-column:2}.q-client{grid-column:2}.q-text{grid-column:2}.q-acts{grid-column:3;grid-row:1}}
+@media (max-width:900px){.q-row{grid-template-columns:22px minmax(0,1fr) auto;row-gap:4px}.q-row .pill{grid-column:2}.q-client{grid-column:2/-1}.q-text{grid-column:2/-1}.q-acts{grid-column:3;grid-row:1}}
 .client-switch{cursor:pointer}
 .client-switch:hover{border-color:var(--accent);color:var(--accent-ink)}
 .view-seg button{display:grid;place-items:center;width:34px;padding:0}
@@ -513,7 +515,21 @@ table.tbl{width:100%;border-collapse:collapse;font-size:13px}
   .shell{grid-template-columns:minmax(0,1fr)}
   .side{position:fixed;inset:0 auto 0 0;width:260px;z-index:42;transform:translateX(-105%);transition:transform .2s;padding-top:max(14px,env(safe-area-inset-top,0px));padding-left:max(10px,env(safe-area-inset-left,0px))}
   .side.open{transform:none;box-shadow:var(--shadow)}
-  .menu-btn{display:inline-flex}
+  .menu-btn{display:inline-flex;flex:none}
+  /* o botão do menu nunca some: o título encolhe e os seletores do topo cortam o texto com reticências */
+  .crumb{min-width:36px}
+  .crumb b{min-width:0}
+  .top-actions{min-width:0}
+  .top-actions>*{min-width:0}
+  .top-actions .chip-sel{max-width:100%;overflow:hidden}
+  .top-actions .chip-sel b,.top-actions .pp-lbl{overflow:hidden;text-overflow:ellipsis;min-width:0}
+  .top-actions .chip-sel svg{flex:none}
+}
+@media (max-width:480px){
+  .crumb b{display:none} /* no celular o título da página já aparece logo abaixo */
+  .topbar{gap:8px;padding-left:max(12px,env(safe-area-inset-left,0px));padding-right:max(12px,env(safe-area-inset-right,0px))}
+  .top-actions{gap:6px}
+  .top-actions .chip-sel{padding:0 8px;gap:6px}
   .topbar{padding:10px max(16px,env(safe-area-inset-right,0px)) 10px max(16px,env(safe-area-inset-left,0px))}
   .pane{padding:18px max(16px,env(safe-area-inset-right,0px)) 90px max(16px,env(safe-area-inset-left,0px))}
   .hide-sm{display:none!important}
@@ -678,6 +694,8 @@ table.tbl{width:100%;border-collapse:collapse;font-size:13px}
 .ai-tab:hover{background:var(--surface-2)}
 .ai-tab.on{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
 .ai-tab small{color:var(--muted);font-size:12px}
+.wa-prev{white-space:pre-wrap;font-size:13px;line-height:1.5;color:var(--ink);background:#e7f8e1;border:1px solid #cfeac5;border-radius:10px 10px 10px 2px;padding:10px 12px;max-height:300px;overflow:auto}
+:root.rdy-dark .wa-prev{background:#173b2a;border-color:#22533b}
 .ai-note{font-size:12.5px;color:var(--muted-2);background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:flex;gap:10px;align-items:flex-start;line-height:1.5}
 .ai-note svg{margin-top:2px;color:var(--good)}
 .goal-opt{display:flex;gap:10px;align-items:flex-start;text-align:left;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);cursor:pointer;transition:border-color .15s,box-shadow .15s}
@@ -2933,7 +2951,50 @@ function PaceBar({ pace }) {
   return html`<span className="roasbar" title=${pct(pace, 0) + " do orçamento usado · " + pct(MONTH_ELAPSED, 0) + " do mês"}>
     <i style=${{ width: Math.min(pace, 1) * 100 + "%", background: Math.abs(over) > .2 ? "var(--warn)" : "var(--accent)" }}></i><u style=${{ left: MONTH_ELAPSED * 100 + "%" }}></u></span>`;
 }
+// número de WhatsApp digitado → só dígitos com DDI. Sem DDI e com 10 ou 11 dígitos, assume Brasil (55).
+function waNumber(v) {
+  const d = String(v || "").replace(/\D/g, "");
+  if (!d) return "";
+  if (!String(v).trim().startsWith("+") && (d.length === 10 || d.length === 11)) return "55" + d;
+  return d;
+}
+// Envio do status da carteira pelo WhatsApp da própria pessoa: sem API por enquanto, abre a conversa
+// (wa.me) com a mensagem pronta e ela só toca em enviar. Guarda o último número neste navegador.
+function WaReport({ text, defPhone, onClose, toast }) {
+  const [to, setTo] = useState(() => store.get("readyai_wa_to", "") || defPhone || "");
+  const num = waNumber(to);
+  const ok = num.length >= 12 && num.length <= 15;
+  const [err, setErr] = useState(null);
+  useEffect(() => { const k = e => { if (e.key === "Escape") onClose(); }; document.addEventListener("keydown", k); return () => document.removeEventListener("keydown", k); }, []);
+  const submit = e => {
+    e.preventDefault();
+    if (!ok) { setErr("Confira o número: DDD e celular, como (11) 98765-4321. Para fora do Brasil, comece com + e o código do país."); return; }
+    store.set("readyai_wa_to", to.trim());
+    window.open("https://wa.me/" + num + "?text=" + encodeURIComponent(text), "_blank", "noopener,noreferrer");
+    toast && toast("WhatsApp aberto com o status da carteira. É só tocar em enviar.");
+    onClose();
+  };
+  return html`<${Fragment}><div className="drawer-bg" style=${{ zIndex: 60 }} onClick=${onClose}></div>
+    <aside className="drawer" style=${{ zIndex: 61 }} role="dialog" aria-modal="true" aria-label="Enviar status da carteira pelo WhatsApp"><form onSubmit=${submit} style=${{ display: "flex", flexDirection: "column", height: "100%" }}>
+      <div className="drawer-head"><div><div className="eyebrow">Relatório da carteira</div><h2 style=${{ fontSize: 20, fontWeight: 700 }}>Enviar status pelo WhatsApp</h2>
+        <div className="card-sub">Informe o número que vai receber o resumo de hoje.</div></div>
+        <button type="button" className="btn btn-ghost btn-sm" onClick=${onClose} aria-label="Fechar"><${Icon} n="x" /></button></div>
+      <div className="drawer-body">
+        <div className="field"><label htmlFor="wa-to">WhatsApp de quem recebe</label>
+          <input id="wa-to" className="input" type="tel" inputMode="tel" autoComplete="tel" placeholder="(11) 98765-4321" value=${to} onInput=${e => { setTo(e.target.value); setErr(null); }} autoFocus=${true} />
+          <span className="card-sub">Com DDD. Para fora do Brasil, comece com + e o código do país.</span></div>
+        ${err ? html`<div className="err" role="alert">${err}</div>` : null}
+        <div className="field"><label>Mensagem</label><div className="wa-prev">${text}</div></div>
+        <div className="ai-note"><${Icon} n="msg" s=${15} /><div>Por enquanto o envio sai do seu WhatsApp: a conversa abre com a mensagem pronta e você toca em enviar. O envio automático entra quando a API do WhatsApp estiver conectada.</div></div>
+      </div>
+      <div className="drawer-foot">
+        <button type="button" className="btn btn-line" onClick=${onClose}>Cancelar</button>
+        <button className="btn btn-primary" type="submit" disabled=${!num}><${Icon} n="send" s=${14} />Abrir no WhatsApp</button>
+      </div>
+    </form></aside><//>`;
+}
 function Portfolio({ chat, openClient, toast, agency, rows, user }) {
+  const [wa, setWa] = useState(false);
   const [f, setF] = useState("all"); const [sort, setSort] = useState("prio"); const [done, setDone] = useState({}); const [exp, setExp] = useState({}); const [more, setMore] = useState(false);
   const all = rows.flatMap(r => r.issues.map((i, k) => ({ ...i, client: r.name, cid: r.id, key: r.id + k })));
   const count = t => all.filter(i => i.t === t).length;
@@ -2954,9 +3015,18 @@ function Portfolio({ chat, openClient, toast, agency, rows, user }) {
   const hi = firstName(user && user.name), blocks = count("block");
   const todayLine = left === 0 ? "Nada pendente hoje: a carteira está em dia." : "Hoje " + left + (left === 1 ? " item pede" : " itens pedem") + " a sua atenção" + (blocks ? ", " + blocks + " com entrega travada." : ".");
   const chIcon = ch => html`<span className="ch-dot" style=${{ background: CH[ch].color }}></span>`;
-  return html`<div className="stack">
+  const waText = () => {
+    const open = all.filter(i => !done[i.key]).sort((a, b) => ISSUE[a.t].rank - ISSUE[b.t].rank);
+    const lines = tiles.filter(x => x.t === "waste" ? waste > 0 : x.n > 0).map(x => "• " + ISSUE[x.t].short + ": " + x.n + " " + x.unit);
+    return ["*Status da carteira · " + agency + "*", new Date().toLocaleDateString("pt-BR"), "",
+      rows.length + (rows.length === 1 ? " cliente · " : " clientes · ") + (open.length === 0 ? "nada pendente hoje" : open.length + (open.length === 1 ? " pendência hoje" : " pendências hoje")),
+      ...lines,
+      ...(open.length ? ["", "*Primeiro a resolver*", ...open.slice(0, 3).map((i, k) => (k + 1) + ". " + i.client + " · " + i.text)] : []),
+      "", "Enviado pela metrikabr"].join("\n");
+  };
+  return html`<div className="stack pf">
     <${PageHead} title=${hi ? hi + ", esta é a sua carteira de clientes" : "Carteira de clientes"} sub=${(isReal ? rows.length + (rows.length === 1 ? " conta de anúncio da Meta" : " contas de anúncio da Meta") + " da " + agency + ", cada uma como um cliente. " : rows.length + " clientes e " + nAcc + " contas de anúncio da " + agency + ". ") + todayLine}
-      right=${html`<button className="btn btn-primary" onClick=${() => toast(rows.length + " relatórios agendados com a marca da " + agency + " (simulação)")}><${Icon} n="send" s=${14} />Enviar relatórios da carteira</button>`} />
+      right=${html`<button className="btn btn-primary" onClick=${() => setWa(true)}><${Icon} n="send" s=${14} />Enviar relatórios da carteira</button>`} />
     <div className="ops">${tiles.map(x => { const I = ISSUE[x.t]; const on = f === x.t; return html`<button key=${x.t} type="button" className=${"op" + (on ? " on" : "")} style=${{ "--sev": I.c }} onClick=${() => setF(on ? "all" : x.t)} aria-pressed=${on}>
       <span className="op-top"><span className="op-ico"><${Icon} n=${I.icon} s=${15} /></span>${I.short}</span>
       <span className="op-n num">${x.n} <small>${x.unit}</small></span><span className="op-d">${x.d}</span></button>`; })}</div>
@@ -2983,7 +3053,7 @@ function Portfolio({ chat, openClient, toast, agency, rows, user }) {
           <td><button type="button" className="acc-btn" onClick=${() => setExp({ ...exp, [r.id]: !exp[r.id] })} aria-expanded=${!!exp[r.id]}>
             ${r.chs.map(c => html`<span key=${c} className="acc-chip">${chIcon(c)}${CH[c].label.replace(" Ads", "")}${r.accounts.find(a => a.ch === c).issue ? html`<span className="acc-alert" title="Conta com problema"></span>` : null}</span>`)}
             <span style=${{ display: "grid", transform: exp[r.id] ? "rotate(180deg)" : "none" }}><${Icon} n="chevD" s=${13} /></span></button></td>
-          <td className="r num">${brl(r.yday)}<span className="rec-why" style=${{ textAlign: "right" }}>${r.live ? "no mês " + brl(r.spent) : "de " + brl(r.dayBudget) + "/dia"}</span></td>
+          <td className="r num">${brl(r.yday)}<span className="rec-why" style=${{ textAlign: "right", whiteSpace: "nowrap" }}>${r.live ? "no mês " + brl(r.spent) : "de " + brl(r.dayBudget) + "/dia"}</span></td>
           <td><span style=${{ display: "inline-flex", alignItems: "center", gap: 8 }}><${RoasBar} roas=${r.t.roas} target=${r.target} /><b className="num" style=${{ color: !fin(r.t.roas) ? "var(--muted)" : r.t.roas >= r.target ? "var(--good)" : "var(--bad)" }}>${xroas(r.t.roas)}</b></span><span className="rec-why">meta ${xroas(r.target)}</span></td>
           <td>${r.live ? html`<span style=${{ color: "var(--muted)" }}>—</span><span className="rec-why">Sem orçamento mensal definido</span>` : html`<span style=${{ display: "inline-flex", alignItems: "center", gap: 8 }}><${PaceBar} pace=${r.pace} /><span className="num" style=${{ fontWeight: 600, color: Math.abs(r.over) > .2 ? "var(--warn)" : "var(--ink)" }}>${pct(r.pace, 0)}</span></span><span className="rec-why">${kfmt(r.spent)} de ${kfmt(r.budget)}</span>`}</td>
           <td><span className=${"pill pill-" + healthCls(r.health)}>${r.health}</span></td>
@@ -2994,6 +3064,7 @@ function Portfolio({ chat, openClient, toast, agency, rows, user }) {
           ${a.issue ? html`<span className=${"pill " + ISSUE[a.issue.t].pill}>${a.issue.text}</span>` : html`<span className="pill pill-good"><span className="dot"></span>Entregando</span>`}</div>`)}</div></td></tr>` : null}
       <//>`)}</tbody></table></div></div>
     <p className="demo-note"><${Icon} n="eye" s=${13} />${isReal ? "Contas lidas pelo token da Meta. O ritmo do mês aparece quando houver orçamento mensal por cliente." + dt(" Google Ads e TikTok entram na carteira na próxima etapa.", "") : "Carteira de exemplo. Conecte o token da Meta em Integrações da agência para ver as contas reais."}</p>
+    ${wa ? html`<${WaReport} text=${waText()} defPhone=${user && user.phone} onClose=${() => setWa(false)} toast=${toast} />` : null}
   </div>`;
 }
 
