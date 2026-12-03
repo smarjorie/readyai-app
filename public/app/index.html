@@ -2960,8 +2960,8 @@ function waNumber(v) {
 }
 // Envio do status da carteira pelo WhatsApp da própria pessoa: sem API por enquanto, abre a conversa
 // (wa.me) com a mensagem pronta e ela só toca em enviar. Guarda o último número neste navegador.
-function WaReport({ text, defPhone, onClose, toast }) {
-  const [to, setTo] = useState(() => store.get("readyai_wa_to", "") || defPhone || "");
+function WaReport({ text, defPhone, onClose, toast, eyebrow = "Relatório da carteira", title = "Enviar status pelo WhatsApp", sub = "Informe o número que vai receber o resumo de hoje.", notice = null, lastFirst = true, done = "WhatsApp aberto com o status da carteira. É só tocar em enviar." }) {
+  const [to, setTo] = useState(() => (lastFirst ? store.get("readyai_wa_to", "") || defPhone : defPhone || store.get("readyai_wa_to", "")) || "");
   const num = waNumber(to);
   const ok = num.length >= 12 && num.length <= 15;
   const [err, setErr] = useState(null);
@@ -2971,19 +2971,20 @@ function WaReport({ text, defPhone, onClose, toast }) {
     if (!ok) { setErr("Confira o número: DDD e celular, como (11) 98765-4321. Para fora do Brasil, comece com + e o código do país."); return; }
     store.set("readyai_wa_to", to.trim());
     window.open("https://wa.me/" + num + "?text=" + encodeURIComponent(text), "_blank", "noopener,noreferrer");
-    toast && toast("WhatsApp aberto com o status da carteira. É só tocar em enviar.");
+    toast && toast(done);
     onClose();
   };
   return html`<${Fragment}><div className="drawer-bg" style=${{ zIndex: 60 }} onClick=${onClose}></div>
     <aside className="drawer" style=${{ zIndex: 61 }} role="dialog" aria-modal="true" aria-label="Enviar status da carteira pelo WhatsApp"><form onSubmit=${submit} style=${{ display: "flex", flexDirection: "column", height: "100%" }}>
-      <div className="drawer-head"><div><div className="eyebrow">Relatório da carteira</div><h2 style=${{ fontSize: 20, fontWeight: 700 }}>Enviar status pelo WhatsApp</h2>
-        <div className="card-sub">Informe o número que vai receber o resumo de hoje.</div></div>
+      <div className="drawer-head"><div><div className="eyebrow">${eyebrow}</div><h2 style=${{ fontSize: 20, fontWeight: 700 }}>${title}</h2>
+        <div className="card-sub">${sub}</div></div>
         <button type="button" className="btn btn-ghost btn-sm" onClick=${onClose} aria-label="Fechar"><${Icon} n="x" /></button></div>
       <div className="drawer-body">
         <div className="field"><label htmlFor="wa-to">WhatsApp de quem recebe</label>
           <input id="wa-to" className="input" type="tel" inputMode="tel" autoComplete="tel" placeholder="(11) 98765-4321" value=${to} onInput=${e => { setTo(e.target.value); setErr(null); }} autoFocus=${true} />
           <span className="card-sub">Com DDD. Para fora do Brasil, comece com + e o código do país.</span></div>
         ${err ? html`<div className="err" role="alert">${err}</div>` : null}
+        ${notice ? html`<div className="ai-note"><${Icon} n="clock" s=${15} /><div>${notice}</div></div>` : null}
         <div className="field"><label>Mensagem</label><div className="wa-prev">${text}</div></div>
         <div className="ai-note"><${Icon} n="msg" s=${15} /><div>Por enquanto o envio sai do seu WhatsApp: a conversa abre com a mensagem pronta e você toca em enviar. O envio automático entra quando a API do WhatsApp estiver conectada.</div></div>
       </div>
@@ -3098,6 +3099,25 @@ function Report({ camps, toast, user, account, agency, demo = true, insights = [
     : [["email", "E-mail", user.email], ["whatsapp", "WhatsApp", "Número definido no envio"], ["slack", "Slack", "Canal definido no envio"], ["teams", "Microsoft Teams", "Canal definido no envio"]];
   const chNames = (l => l.length > 1 ? l.slice(0, -1).join(", ") + " e " + l[l.length - 1] : l[0] || "")(chPresent(camps).map(k => CH[k].label.replace(" Ads", "")));
   const n = Object.values(chs).filter(Boolean).length;
+  const [wa, setWa] = useState(null); // null | "send" | "test"
+  const insightLine = demo ? dt("PMax Coleção Verão pode escalar; TikTok Topo UGC segue abaixo da meta.", "Advantage+ Coleção Verão pode escalar; Remarketing 30d mostra fadiga criativa.") : insights.length ? insights.slice(0, 2).map(i => i.title).join("; ") + "." : "Nenhum alerta no período.";
+  const period = demo || !ACTIVE.period ? "19/09 a 18/10" : ACTIVE.period.dates;
+  const FREQ_TXT = { daily: "todo dia às 8h", weekly: "toda segunda às 8h", monthly: "todo dia 1º às 8h" };
+  // a mesma pré-visualização da direita, em texto de WhatsApp (*negrito*), respeitando as seções marcadas
+  const waText = () => [
+    "*" + (account || "Loja Aurora") + " · Performance semanal*",
+    period + " · " + (demo ? CH_NAMES : chNames) + (agency ? " · enviado por " + agency : ""),
+    ...(secs.kpis ? ["", "Investimento: " + brl(t.spend) + " · Receita: " + brl(t.revenue), "ROAS: " + xroas(t.roas) + " · CPA: " + brl2(t.cpa)] : []),
+    ...(secs.channels ? ["", "*Por canal*", ...chPresent(camps).map(k => { const v = totals(camps.filter(c => c.ch === k)); return "• " + CH[k].label + ": " + brl(v.spend) + " · ROAS " + xroas(v.roas); })] : []),
+    ...(secs.top && top.length ? ["", "*3 campanhas com maior investimento*", ...top.map((c, i) => (i + 1) + ". " + c.name + " · " + brl(c.spend))] : []),
+    ...(secs.insights ? ["", "*Copilot:* " + insightLine] : []),
+    ...(note.trim() ? ["", "_" + note.trim() + "_"] : []),
+    "", "Enviado pela metrikabr"].join("\n");
+  const others = CHN.filter(([k]) => k !== "whatsapp" && chs[k]).map(([, l]) => l);
+  const sendNotice = [freq !== "now" ? "O envio automático " + FREQ_TXT[freq] + " entra quando a API do WhatsApp estiver conectada. Por enquanto, mande o relatório de hoje por aqui." : null,
+    others.length ? (others.length > 1 ? others.slice(0, -1).join(", ") + " e " + others[others.length - 1] + " seguem simulados." : others[0] + " segue simulado.") : null].filter(Boolean).join(" ") || null;
+  const send = () => chs.whatsapp ? setWa("send") : toast(freq === "now" ? `Relatório enviado para ${n} ${n === 1 ? "canal" : "canais"} (simulação)` : `Relatório agendado em ${n} ${n === 1 ? "canal" : "canais"} (simulação)`);
+  const test = () => chs.whatsapp ? setWa("test") : toast("Relatório de teste enviado para " + user.email + " (simulação)");
   return html`<div className="stack">
     <${PageHead} title="Enviar relatório" sub="Monte o relatório uma vez e envie para todos os canais que o seu time usa." right=${html`<span className="demo-note"><${Icon} n="eye" s=${13} />${demo ? "Envio simulado na demo" : "Envio ainda simulado"}</span>`} />
     <div className="grid g2" style=${{ alignItems: "start" }}>
@@ -3108,8 +3128,8 @@ function Report({ camps, toast, user, account, agency, demo = true, insights = [
         <div className="field"><label>Seções</label><div style=${{ display: "flex", flexWrap: "wrap", gap: 6 }}>${[["kpis", "KPIs"], ["channels", "Por canal"], ["top", "Top 3 campanhas"], ["insights", "Insights do copilot"]].map(([k, l]) => html`<button key=${k} type="button" className=${"pill " + (secs[k] ? "pill-info" : "pill-mute")} style=${{ height: 28, cursor: "pointer" }} onClick=${() => setSecs({ ...secs, [k]: !secs[k] })} aria-pressed=${secs[k]}>${secs[k] ? html`<${Icon} n="check" s=${12} />` : null}${l}</button>`)}</div></div>
         <div className="field"><label htmlFor="r-note">Observação do gestor <span style=${{ fontWeight: 400, color: "var(--muted)" }}>opcional</span></label><textarea id="r-note" className="input" rows="3" value=${note} onInput=${e => setNote(e.target.value)}></textarea></div>
         <div style=${{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-          <button className="btn btn-primary" disabled=${!n} onClick=${() => toast(freq === "now" ? `Relatório enviado para ${n} ${n === 1 ? "canal" : "canais"} (simulação)` : `Relatório agendado em ${n} ${n === 1 ? "canal" : "canais"} (simulação)`)}><${Icon} n="send" s=${14} />${freq === "now" ? "Enviar agora" : "Agendar envio"}</button>
-          <button className="btn btn-line" disabled=${!n} onClick=${() => toast("Relatório de teste enviado para " + user.email + " (simulação)")}>Enviar teste para mim</button>
+          <button className="btn btn-primary" disabled=${!n} onClick=${send}><${Icon} n="send" s=${14} />${freq === "now" ? "Enviar agora" : "Agendar envio"}</button>
+          <button className="btn btn-line" disabled=${!n} onClick=${test}>Enviar teste para mim</button>
         </div>
       </div>
       <div className="card card-pad stack" style=${{ background: "var(--surface-2)" }}>
@@ -3118,10 +3138,14 @@ function Report({ camps, toast, user, account, agency, demo = true, insights = [
         ${secs.kpis ? html`<div className="mini-cards"><div className="mini"><small>Investimento</small><b className="num">${brl(t.spend)}</b></div><div className="mini"><small>Receita</small><b className="num">${brl(t.revenue)}</b></div><div className="mini"><small>ROAS</small><b className="num">${xroas(t.roas)}</b></div><div className="mini"><small>CPA</small><b className="num">${brl2(t.cpa)}</b></div></div>` : null}
         ${secs.channels ? html`<div className="stack" style=${{ gap: 6 }}>${chPresent(camps).map(k => { const v = totals(camps.filter(c => c.ch === k)); return html`<div key=${k} style=${{ display: "flex", justifyContent: "space-between", fontSize: 13 }}><${ChTag} ch=${k} /><span className="num">${brl(v.spend)} · ROAS <b>${xroas(v.roas)}</b></span></div>`; })}</div>` : null}
         ${secs.top ? html`<div><div className="eyebrow" style=${{ marginBottom: 6 }}>3 campanhas com maior investimento</div><ol style=${{ margin: 0, paddingLeft: 18, fontSize: 13, display: "flex", flexDirection: "column", gap: 3 }}>${top.map(c => html`<li key=${c.id}>${c.name} · <span className="num">${brl(c.spend)}</span></li>`)}</ol></div>` : null}
-        ${secs.insights ? html`<div style=${{ fontSize: 13, color: "var(--muted-2)" }}><b style=${{ color: "var(--ink)" }}>Copilot:</b> ${demo ? dt("PMax Coleção Verão pode escalar; TikTok Topo UGC segue abaixo da meta.", "Advantage+ Coleção Verão pode escalar; Remarketing 30d mostra fadiga criativa.") : insights.length ? insights.slice(0, 2).map(i => i.title).join("; ") + "." : "Nenhum alerta no período."}</div>` : null}
+        ${secs.insights ? html`<div style=${{ fontSize: 13, color: "var(--muted-2)" }}><b style=${{ color: "var(--ink)" }}>Copilot:</b> ${insightLine}</div>` : null}
         ${note ? html`<div style=${{ fontSize: 13, borderLeft: "2px solid var(--line-2)", paddingLeft: 10, color: "var(--muted-2)" }}>${note}</div>` : null}
       </div>
     </div>
+    ${wa === "send" ? html`<${WaReport} text=${waText()} defPhone=${demo ? "+55 11 98765-4321" : user && user.phone} onClose=${() => setWa(null)} toast=${toast}
+      eyebrow="Enviar relatório" title="Enviar pelo WhatsApp" sub="Informe o número que vai receber o relatório." notice=${sendNotice} done="WhatsApp aberto com o relatório. É só tocar em enviar." />` : null}
+    ${wa === "test" ? html`<${WaReport} text=${waText()} defPhone=${user && user.phone} lastFirst=${false} onClose=${() => setWa(null)} toast=${toast}
+      eyebrow="Enviar relatório" title="Enviar teste para mim" sub="Confira o seu número e veja como o relatório chega." done="WhatsApp aberto com o teste. É só tocar em enviar." />` : null}
   </div>`;
 }
 
