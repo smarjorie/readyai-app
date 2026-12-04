@@ -4,7 +4,7 @@
 
 Painel de marketing multicanal com um copilot conversacional.
 
-- **Dados reais:** Meta Ads pela Marketing API (token de acesso) e Google Ads pela API oficial do Google Ads (OAuth do próprio app).
+- **Dados reais:** Meta Ads pela Marketing API (token de acesso), Google Ads pela API oficial do Google Ads (OAuth do próprio app) e ChatGPT Ads pela API de anúncios da OpenAI (chave da conta).
 - **Copilot:** conversa usando Claude (Anthropic), ChatGPT (OpenAI) ou Groq com a chave de API da própria pessoa.
 - Sem contas conectadas, o painel mostra dados de exemplo, com um aviso no topo.
 
@@ -17,6 +17,7 @@ api/meta.js         Meta Ads -> Graph API v25 (contas, campanhas, 30 dias, seman
 api/metamcp.js      Meta Ads -> MCP oficial da Meta (mcp.facebook.com/ads), mesmo formato do meta.js
 api/google.js       Google Ads -> API oficial (status, autorização, contas, campanhas, desconectar)
 api/google-callback.js  retorno do login do Google (guarda a autorização do cliente)
+api/chatgptads.js   ChatGPT Ads -> API de anúncios da OpenAI (conta, campanhas, conversões e vendas)
 api/_gads.js        OAuth e consultas GAQL à API do Google Ads (não vira rota)
 api/_mcp.js         cliente MCP usado pelas rotas (não vira rota)
 api/auth.js         login, sessão e aceite do convite
@@ -100,6 +101,22 @@ O app fala direto com a API do Google Ads (REST, versão em `GOOGLE_ADS_API_VERS
 
 Em modo **Teste**, só os usuários de teste cadastrados no Google Cloud conseguem autorizar, e a autorização expira em 7 dias. Para clientes de verdade, envie o app para verificação na *Central de verificação*.
 
+### ChatGPT Ads (API de anúncios da OpenAI)
+
+O app lê os anúncios dentro do ChatGPT pela API de anúncios da OpenAI (`https://api.ads.openai.com/v1`), com uma chave de API da conta.
+
+1. No [Ads Manager do ChatGPT](https://ads.openai.com/), com um usuário administrador, vá em **Configurações › Geral › Chaves de API** e clique em **Criar nova chave**.
+2. No app, em **Integrações › ChatGPT Ads › Conectar**, cole a chave e clique em *Validar chave*. A conta aparece com moeda e fuso. Clique em *Conectar conta*.
+
+- Cada chave vale para **uma conta de anúncio**. Para outra conta, crie outra chave.
+- Não é a chave do copilot (platform.openai.com). São chaves diferentes.
+- A OpenAI não oferece chave só de leitura: a chave também permite alterar campanhas. O app só lê, e a chave fica no cadastro do cliente como o token da Meta.
+- Investimento, impressões e cliques vêm de `GET /ad_account/insights` por campanha. Conversões e vendas atribuídas vêm de `POST /conversions/insights` (Pixel e Conversions API da OpenAI). Campanhas sem venda atribuída ficam fora do ROAS e são avaliadas pelo CPA.
+- Se a conta não mede conversões, o painel segue com investimento, impressões e cliques e mostra o motivo.
+- Contas em outra moeda aparecem na moeda da conta, sem conversão para reais (com aviso).
+- `OPENAI_ADS_API_URL` (opcional) troca o endereço da API, para testes.
+- No app desktop, ChatGPT Ads não aparece (o desktop mostra só a Meta).
+
 ## Agência (plano Scale)
 
 1. Crie o cliente com o plano **Scale** e clique em **Conectar contas deste cliente**.
@@ -149,10 +166,11 @@ Onde criar as chaves:
 | Insights, saúde da conta, recomendações por campanha, copilot | Calculados sobre os dados reais |
 | Google Ads: receita e ROAS | Real, pelo valor de conversão. Campanhas sem valor de conversão (ex.: leads) ficam fora do ROAS |
 | Gráfico diário, horário, público, região, criativos | Ainda de exemplo (sinalizado na tela) |
+| ChatGPT Ads: investimento, cliques, conversões e vendas | Real, pela API de anúncios da OpenAI. Campanhas sem venda atribuída ficam fora do ROAS |
 | TikTok Ads | Ainda sem conector |
 | Carteira da agência (plano Scale) | Real para a Meta: cada conta de anúncio do token vira um cliente (até 100 contas) |
 | Ritmo do mês na carteira | Ainda sem orçamento mensal por cliente |
-| Google Ads e TikTok na carteira | Ainda não entram |
+| Google Ads, TikTok e ChatGPT Ads na carteira | Ainda não entram |
 | Pausar e mudar orçamento | Simulação; nada muda nas contas |
 
 Campanhas de leads, conversas ou alcance na Meta não entram no ROAS. Elas são avaliadas pelo custo por resultado.
@@ -180,7 +198,7 @@ Com o banco ativo, só a gestora entra de cara (com a mesma senha, ou a de `ADMI
 
 - **Sem banco, tudo fica no navegador.** Sem o Upstash configurado, o app volta ao modo local: clientes, senhas e conexões ficam no localStorage de quem configurou, e não há convite por e-mail.
 - **Admin no código.** O acesso da gestora tem senha padrão no código (só o hash). Troque com `ADMIN_PASSWORD` na Vercel.
-- **Tokens no banco em texto.** Com banco, o token da Meta, a autorização do Google e a chave da IA ficam no cadastro de cada cliente, no Upstash, sem criptografia.
+- **Tokens no banco em texto.** Com banco, o token da Meta, a autorização do Google, a chave do ChatGPT Ads e a chave da IA ficam no cadastro de cada cliente, no Upstash, sem criptografia.
 - **Pausar e mudar orçamento continuam simulação.**
 
 ## Landing page e teste grátis

@@ -1135,7 +1135,10 @@ const SEED_CLIENTS = [
 // No site, nada muda.
 const DESKTOP_APP = /\bmetrikabrDesktop\//.test((typeof navigator !== "undefined" && navigator.userAgent) || "");
 const CHANNELS = DESKTOP_APP ? ["meta"] : ["meta", "google", "tiktok"];
-const chOn = k => CHANNELS.indexOf(k) >= 0;
+// canais que entram só com conta conectada (sem dados de exemplo): ChatGPT Ads
+const LIVE_ONLY = DESKTOP_APP ? [] : ["chatgpt"];
+const ALL_CH = CHANNELS.concat(LIVE_ONLY);
+const chOn = k => ALL_CH.indexOf(k) >= 0;
 // "Meta, Google e TikTok" no site; "Meta" no app desktop
 const chList = (l, sep = " e ") => l.length > 1 ? l.slice(0, -1).join(", ") + sep + l[l.length - 1] : l[0] || "";
 const CH_NAMES = chList(CHANNELS.map(k => ({ meta: "Meta", google: "Google", tiktok: "TikTok" })[k]));
@@ -1144,7 +1147,7 @@ const CH_ADS = chList(CHANNELS.map(k => ({ meta: "Meta Ads", google: "Google Ads
 const dt = (web, desk) => DESKTOP_APP ? desk : web;
 
 /* ================= dados de exemplo (últimos 30 dias) ================= */
-const CH = { meta: { label: "Meta Ads", color: "var(--c-meta)" }, google: { label: "Google Ads", color: "var(--c-google)" }, tiktok: { label: "TikTok Ads", color: "var(--c-tiktok)" } };
+const CH = { meta: { label: "Meta Ads", color: "var(--c-meta)" }, google: { label: "Google Ads", color: "var(--c-google)" }, tiktok: { label: "TikTok Ads", color: "var(--c-tiktok)" }, chatgpt: { label: "ChatGPT Ads", color: "var(--c-openai)" } };
 const CAMPAIGNS0_ALL = [
   { id: "c1", name: "Advantage+ Shopping · Coleção Verão", ch: "meta", status: "ativa", budget: 650, spend: 17800, purchases: 540, revenue: 92300, clicks: 25400, impr: 1210000, freq: 2.1, d7: .08 },
   { id: "c2", name: "Remarketing 30d · Carrinho abandonado", ch: "meta", status: "ativa", budget: 320, spend: 9400, purchases: 310, revenue: 51800, clicks: 9100, impr: 410000, freq: 4.8, d7: -.21 },
@@ -1167,7 +1170,7 @@ const TARGET_ROAS = 3;
 let ACTIVE = { prev: PREV, target: TARGET_ROAS, health: 78 };
 const MONTH_BUDGET = DESKTOP_APP ? 52000 : 90000, MONTH_SPENT = DESKTOP_APP ? 29300 : 50400, MONTH_ELAPSED = 18 / 31;
 
-const chPresent = camps => CHANNELS.filter(k => camps.some(c => c.ch === k));
+const chPresent = camps => ALL_CH.filter(k => camps.some(c => c.ch === k));
 function totals(list) {
   const t = list.reduce((a, c) => ({ spend: a.spend + c.spend, revenue: a.revenue + c.revenue, purchases: a.purchases + c.purchases, clicks: a.clicks + c.clicks, impr: a.impr + c.impr, tracked: a.tracked + (c.noRev ? 0 : c.spend) }), { spend: 0, revenue: 0, purchases: 0, clicks: 0, impr: 0, tracked: 0 });
   return { ...t, roas: t.revenue / t.tracked, cpa: t.spend / t.purchases, ctr: t.clicks / t.impr, ticket: t.revenue / t.purchases };
@@ -1385,6 +1388,7 @@ function aiSystem(data, screens, isAgency) {
     "Responda sempre em português do Brasil, de forma direta e prática, como um analista sênior de mídia paga.",
     "Use SOMENTE os números em DADOS. Não invente métricas; se algo não estiver nos dados, diga que essa informação não está disponível.",
     chOn("google") ? "Campanhas com roas null (Google Ads) não informam receita: avalie essas pelo CPA e pelas conversões." : "Fale só da Meta Ads. Não sugira nem compare com Google Ads ou TikTok Ads.",
+    chOn("chatgpt") && (data.campanhas || []).some(c => c.canal === CH.chatgpt.label) ? "Campanhas do ChatGPT Ads (anúncios dentro do ChatGPT): as conversões vêm do Pixel e da Conversions API da OpenAI; com roas null, avalie pelo CPA. É um canal novo, em beta: compare com cautela." : "",
     data.plano_de_midia ? "A pessoa montou um plano de mídia nesta conversa: ele está em plano_de_midia e o critério é ROI (lucro bruto / verba). Para simular 'e se', use a fórmula e a curva de cada canal em plano_de_midia; diga que é estimativa e mostre verba, resultados, lucro e ROI antes e depois. Canais com fonte 'custo de referência' não têm histórico. Não use confirm nesta tela." : "",
     "Valores em reais. ROAS = receita / investimento; CPA = investimento / resultados; CPC = investimento / cliques. As metas da conta estão em metas: ROAS e CTR são mínimos, CPA e CPC são máximos, e criterio diz se a campanha precisa bater todas ou basta uma. Uma meta null não foi definida; se metas for null, a conta não tem meta: não compare com meta nenhuma. dentro_das_metas já aplica esse critério em cada campanha. Use ROAS e CPA para decidir pausar ou escalar; CTR e CPC servem para explicar onde está o problema. Formate no padrão brasileiro (R$ 12.300, 3,45x, 12%).",
     "",
@@ -2729,7 +2733,7 @@ function Campaigns({ camps, setCamps, toast, chat, idle, others, coverage, meta,
         ${rf !== "all" ? html`<button type="button" className="link-btn" onClick=${() => setRf("all")}>Ver todas</button>` : null}</div>
     </div>
     <div style=${{ display: "flex", gap: 10, flexWrap: "wrap", alignItems: "center", justifyContent: "space-between" }}>
-      ${CHANNELS.length < 2 ? null : html`<div className="seg" role="tablist" aria-label="Canal">${[["all", "Todos os canais"], ["meta", "Meta"], ["google", "Google"], ["tiktok", "TikTok"]].filter(([k]) => k === "all" || (chOn(k) && camps.some(c => c.ch === k))).map(([k, l]) => html`<button key=${k} className=${ch === k ? "on" : ""} onClick=${() => setCh(k)}>${l}</button>`)}</div>`}
+      ${ALL_CH.length < 2 ? null : html`<div className="seg" role="tablist" aria-label="Canal">${[["all", "Todos os canais"], ["meta", "Meta"], ["google", "Google"], ["tiktok", "TikTok"], ["chatgpt", "ChatGPT"]].filter(([k]) => k === "all" || (chOn(k) && camps.some(c => c.ch === k))).map(([k, l]) => html`<button key=${k} className=${ch === k ? "on" : ""} onClick=${() => setCh(k)}>${l}</button>`)}</div>`}
       <div style=${{ display: "flex", gap: 8, flexWrap: "wrap" }}>
         <select id="f-status" className="input" style=${{ height: 34, width: "auto" }} value=${st} onChange=${e => setSt(e.target.value)} aria-label="Status"><option value="all">Todos os status</option><option value="ativa">Ativas</option><option value="pausada">Pausadas</option></select>
         <select id="f-sort" className="input" style=${{ height: 34, width: "auto" }} value=${sort} onChange=${e => setSort(e.target.value)} aria-label="Ordenar"><option value="rec">Ordenar: prioridade</option><option value="spend">Ordenar: investimento</option><option value="roas">Ordenar: ROAS</option></select>
@@ -3291,6 +3295,8 @@ const metaApi = m => m && m.via === "mcp" ? "/api/metamcp" : "/api/meta";
 const metaOn = conn => !!(conn && conn.meta && conn.meta.token && conn.meta.accountId);
 // Google Ads pela API oficial (OAuth do app): a autorização fica no servidor, o cadastro guarda só a conta escolhida
 const googleOn = conn => !!(conn && conn.google && conn.google.via === "api" && conn.google.customerId);
+// ChatGPT Ads pela API de anúncios da OpenAI: a chave vale para uma conta só, então guardamos a chave e a conta dela
+const chatgptOn = conn => !!(chOn("chatgpt") && conn && conn.chatgpt && conn.chatgpt.key && conn.chatgpt.accountId);
 const authHeader = () => { const s = store.get(SESSION_KEY, null); return s && s.token ? { authorization: "Bearer " + s.token } : {}; };
 
 /* ================= período das consultas ================= */
@@ -3379,26 +3385,27 @@ function useLiveData(client, enabled, period) {
   const conn = client.conn || {};
   const [tick, setTick] = useState(0);
   const [st, setSt] = useState({ status: "idle", camps: [], errors: {}, sources: [] });
-  const m = metaOn(conn) ? conn.meta : null, g = chOn("google") && googleOn(conn) ? conn.google : null;
+  const m = metaOn(conn) ? conn.meta : null, g = chOn("google") && googleOn(conn) ? conn.google : null, o = chatgptOn(conn) ? conn.chatgpt : null;
   const per = period ? { since: period.since, until: period.until } : undefined;
-  const key = JSON.stringify([enabled, m && [m.accountId, m.token.slice(-8), m.via || "api"], g && [g.customerId, g.loginCustomerId || "", g.at || ""], tick, per]);
+  const key = JSON.stringify([enabled, m && [m.accountId, m.token.slice(-8), m.via || "api"], g && [g.customerId, g.loginCustomerId || "", g.at || ""], o && [o.accountId, o.key.slice(-8)], tick, per]);
   useEffect(() => {
-    if (!enabled || (!m && !g)) { setSt({ status: "idle", camps: [], errors: {}, sources: [] }); return; }
+    if (!enabled || (!m && !g && !o)) { setSt({ status: "idle", camps: [], errors: {}, sources: [] }); return; }
     let dead = false;
     setSt(s => ({ ...s, status: "loading", errors: {} }));
     Promise.allSettled([
       m ? apiPost(metaApi(m), { action: "data", account_id: m.accountId, period: per }, { "x-meta-token": m.token }) : Promise.resolve(null),
       g ? apiPost("/api/google", { action: "data", client_id: client.id, customer_id: g.customerId, login_id: g.loginCustomerId || undefined, period: per }, authHeader()) : Promise.resolve(null),
-    ]).then(([rm, rg]) => {
+      o ? apiPost("/api/chatgptads", { action: "data", period: per }, { "x-oads-key": o.key }) : Promise.resolve(null),
+    ]).then(([rm, rg, ro]) => {
       if (dead) return;
       const camps = [], prev = { spend: 0, revenue: 0, purchases: 0, clicks: 0, impr: 0, tracked: 0 }, errors = {}, sources = [];
-      [["meta", rm, m], ["google", rg, g]].forEach(([ch, r, c]) => {
+      [["meta", rm, m], ["google", rg, g], ["chatgpt", ro, o]].forEach(([ch, r, c]) => {
         if (!c) return;
         if (r.status === "rejected") { errors[ch] = r.reason.message; return; }
         const v = r.value || {};
         camps.push(...(v.campaigns || []));
         if (v.prev) Object.keys(prev).forEach(k => { prev[k] += v.prev[k] || 0; });
-        sources.push({ ch, label: ch === "meta" ? (c.accountName || c.accountId) : (c.customerName || c.customerId), n: (v.campaigns || []).length, note: v.note, lastSpend: v.lastSpend || null, period: v.period || null, idle: v.idleActive || [], others: v.others || [], coverage: v.coverage || null, days: v.days || null });
+        sources.push({ ch, label: ch === "meta" || ch === "chatgpt" ? (c.accountName || c.accountId) : (c.customerName || c.customerId), n: (v.campaigns || []).length, note: v.note, lastSpend: v.lastSpend || null, period: v.period || null, idle: v.idleActive || [], others: v.others || [], coverage: v.coverage || null, days: v.days || null });
       });
       const lastSpend = sources.map(x => x.lastSpend).filter(Boolean).sort().pop() || null;
       const period = (sources.find(x => x.period) || {}).period || null;
@@ -3413,7 +3420,7 @@ function useLiveData(client, enabled, period) {
     });
     return () => { dead = true; };
   }, [key]);
-  return { ...st, reload: () => setTick(t => t + 1), hasConn: !!(m || g) };
+  return { ...st, reload: () => setTick(t => t + 1), hasConn: !!(m || g || o) };
 }
 
 // Saúde da conta a partir dos dados reais: ROAS contra a meta, peso das campanhas abaixo da meta e quedas da semana
@@ -3486,7 +3493,7 @@ function DataBand({ live, company, go, isLive, periodR, onJump, onPicker }) {
   if (errs.length) return html`<div className="data-band err"><${Icon} n="alert" s=${15} /><span style=${{ flex: 1, minWidth: 200 }}>${errs.map(([ch, m]) => html`<span key=${ch} style=${{ display: "block" }}><b>${CH[ch].label}:</b> ${m}</span>`)}<span style=${{ display: "block", color: "var(--muted-2)" }}>Enquanto isso, o painel mostra dados de exemplo.</span></span>
     <button className="btn btn-sm btn-line" onClick=${live.reload}>Tentar de novo</button><button className="btn btn-sm btn-primary" onClick=${() => go("integrations")}>Ver integrações</button></div>`;
   if (live.status === "ready") return html`<${NoDataNotice} live=${live} periodR=${periodR} onJump=${onJump} onPicker=${onPicker} onIntegrations=${() => go("integrations")} />`;
-  return html`<div className="data-band demo"><${Icon} n="eye" s=${15} /><span style=${{ flex: 1, minWidth: 200 }}>Você está vendo <b>dados de exemplo</b>. Conecte ${dt("o Meta Ads ou o Google Ads", "o Meta Ads")} para ver as campanhas de ${company}.</span><button className="btn btn-sm btn-primary" onClick=${() => go("integrations")}><${Icon} n="plug" s=${14} />Conectar contas</button></div>`;
+  return html`<div className="data-band demo"><${Icon} n="eye" s=${15} /><span style=${{ flex: 1, minWidth: 200 }}>Você está vendo <b>dados de exemplo</b>. Conecte ${dt("o Meta Ads, o Google Ads ou o ChatGPT Ads", "o Meta Ads")} para ver as campanhas de ${company}.</span><button className="btn btn-sm btn-primary" onClick=${() => go("integrations")}><${Icon} n="plug" s=${14} />Conectar contas</button></div>`;
 }
 
 // combo de conta: botão com a conta escolhida que abre uma lista com busca (teclado: ↑ ↓ Enter Esc)
@@ -3687,6 +3694,64 @@ function GoogleConnectDrawer({ client, onUpdate, onClose, toast }) {
     </aside><//>`;
 }
 
+function ChatGPTAdsConnectDrawer({ client, onUpdate, onClose, toast }) {
+  const cur = chatgptOn(client.conn) ? client.conn.chatgpt : null;
+  const [key, setKey] = useState(cur ? cur.key : ""); const [show, setShow] = useState(false);
+  const [acc, setAcc] = useState(null); const [busy, setBusy] = useState(false); const [err, setErr] = useState(null);
+  const find = async e => {
+    e && e.preventDefault(); if (!key.trim() || busy) return;
+    setBusy(true); setErr(null);
+    try {
+      const j = await apiPost("/api/chatgptads", { action: "account" }, { "x-oads-key": key.trim() });
+      setAcc((j.accounts || [])[0] || null);
+      if (!(j.accounts || []).length) setErr("A chave é válida, mas não trouxe nenhuma conta de anúncio.");
+    } catch (e2) { setAcc(null); setErr(e2.message); } finally { setBusy(false); }
+  };
+  const save = () => {
+    if (!acc) return;
+    onUpdate({ conn: { ...(client.conn || {}), chatgpt: { key: key.trim(), accountId: acc.id, accountName: acc.name, currency: acc.currency, at: new Date().toISOString() } } });
+    toast("ChatGPT Ads conectado: " + acc.name); onClose();
+  };
+  // já conectado: confere a conta na hora, sem colar a chave de novo
+  useEffect(() => { if (cur && cur.key) find(); }, []);
+  return html`<${Fragment}><div className="drawer-bg" style=${{ zIndex: 60 }} onClick=${onClose}></div>
+    <aside className="drawer" style=${{ zIndex: 61 }} role="dialog" aria-modal="true" aria-label="Conectar ChatGPT Ads">
+      <div className="drawer-head"><div><div className="eyebrow">Integração · ${client.company}</div><h2 style=${{ fontSize: 20, fontWeight: 700 }}>Conectar ChatGPT Ads</h2>
+        <div className="card-sub">Leitura das campanhas de anúncios no ChatGPT pela API de anúncios da OpenAI, com a chave da conta.</div></div>
+        <button type="button" className="btn btn-ghost btn-sm" onClick=${onClose} aria-label="Fechar"><${Icon} n="x" /></button></div>
+      <div className="drawer-body">
+        <ol className="steps">
+          <li className=${acc ? "done" : "on"}><b>Chave de API do ChatGPT Ads</b>
+            <form onSubmit=${find} className="stack" style=${{ gap: 8, marginTop: 8 }}>
+              <div className="pass-wrap"><input id="oads-key" className="input mono" style=${{ fontSize: 13 }} type=${show ? "text" : "password"} autoComplete="off" spellCheck="false" placeholder="Chave criada no Ads Manager" value=${key} onInput=${e => { setKey(e.target.value); setAcc(null); }} />
+                <button type="button" className="pass-eye" onClick=${() => setShow(!show)} aria-label=${show ? "Ocultar chave" : "Mostrar chave"}><${Icon} n=${show ? "eyeOff" : "eye"} s=${16} /></button></div>
+              <button className="btn btn-primary" type="submit" disabled=${!key.trim() || busy}>${busy ? "Validando chave…" : acc ? "Validar de novo" : "Validar chave"}</button>
+            </form>
+            <details className="help" open=${!cur && !acc}><summary>Onde criar a chave</summary>
+              <p>Entre no <a href="https://ads.openai.com/" target="_blank" rel="noopener noreferrer">Ads Manager do ChatGPT</a> com um usuário administrador da conta e vá em <b>Configurações › Geral › Chaves de API</b>. Clique em <b>Criar nova chave</b> e cole aqui.</p>
+              <p>Cada chave vale para <b>uma conta de anúncio</b>. Para outra conta, crie outra chave.</p>
+              <p>Não é a mesma chave do copilot (platform.openai.com): aquela é para a conversa com o ChatGPT, esta é para ler os anúncios.</p></details>
+          </li>
+          <li className=${acc ? "on" : ""}><b>Conta de anúncio</b>
+            ${acc ? html`<div className="acc-list" style=${{ marginTop: 8 }}><div className="acc-opt">
+                <span style=${{ minWidth: 0, flex: 1 }}><b>${acc.name}</b><span className="mono">${acc.id} · ${acc.currency} · ${acc.timezone}</span></span>
+                <span className=${"pill " + (acc.active ? "pill-good" : "pill-warn")}>${acc.statusLabel}</span></div></div>
+              ${acc.currency !== "BRL" ? html`<p className="card-sub" style=${{ marginTop: 6 }}>A conta está em ${acc.currency}: os valores aparecem nessa moeda, sem conversão para reais.</p>` : null}
+              ${cur && cur.accountId && acc.id !== cur.accountId ? html`<p className="card-sub" style=${{ marginTop: 6 }}>Hoje conectada: <b>${cur.accountName}</b>. Ao salvar, o painel passa a ler esta conta.</p>` : null}`
+              : html`<p className="card-sub" style=${{ marginTop: 6 }}>Aparece depois de validar a chave.</p>`}
+          </li>
+        </ol>
+        ${err ? html`<div className="err" role="alert">${err}</div>` : null}
+        <div className="ai-note"><${Icon} n="shield" s=${15} /><div>A OpenAI não oferece chave só de leitura: esta chave também permitiria alterar campanhas. A metrikabr usa a chave só para ler. Ela fica salva ${SERVER.mode === "server" ? "no cadastro de " + client.company + ", no banco da metrikabr" : "neste navegador, no cadastro de " + client.company}. Se precisar, revogue a chave no Ads Manager a qualquer momento.</div></div>
+        <div className="ai-note"><${Icon} n="bulb" s=${15} /><div>As conversões e as vendas vêm do Pixel e da Conversions API da OpenAI. Campanhas sem vendas atribuídas ficam fora do ROAS e são avaliadas pelo CPA.</div></div>
+      </div>
+      <div className="drawer-foot">
+        ${cur ? html`<button type="button" className="btn btn-line" onClick=${() => { const c = { ...(client.conn || {}) }; delete c.chatgpt; onUpdate({ conn: c }); toast("ChatGPT Ads desconectado"); onClose(); }}>Desconectar</button>` : html`<button type="button" className="btn btn-line" onClick=${onClose}>Cancelar</button>`}
+        <button type="button" className="btn btn-primary" disabled=${!acc} onClick=${save}>${cur && acc && acc.id !== cur.accountId ? "Trocar para esta conta" : "Conectar conta"}</button>
+      </div>
+    </aside><//>`;
+}
+
 function AdIntegrations({ client, onUpdate, toast, isAgency, live, openCh, clearOpen }) {
   const [open, setOpen] = useState(openCh || null);
   useEffect(() => { if (openCh) { setOpen(openCh); clearOpen && clearOpen(); } }, [openCh]);
@@ -3704,15 +3769,16 @@ function AdIntegrations({ client, onUpdate, toast, isAgency, live, openCh, clear
     <span className="mono" style=${{ color: "var(--muted)" }}>Ainda sem conector</span></article>`;
   return html`<div className="stack" style=${{ gap: 10 }}>
     <div className="eyebrow">Contas de anúncio</div>
-    ${isAgency ? html`<p className="card-sub">Na agência, todas as contas de anúncio que o token da Meta acessa viram clientes da carteira. ${dt(" Google Ads, TikTok e OpenAI Ads ainda não entram na carteira.", "")}</p>` : null}
+    ${isAgency ? html`<p className="card-sub">Na agência, todas as contas de anúncio que o token da Meta acessa viram clientes da carteira. ${dt(" Google Ads, TikTok e ChatGPT Ads ainda não entram na carteira.", "")}</p>` : null}
     <div className="grid g2">
       ${card("meta", "Meta Ads", "Campanhas, investimento, compras e receita pela Marketing API ou pelo MCP oficial da Meta", metaOn(conn), metaOn(conn) ? (isAgency ? "Token" + (conn.meta.user ? " de " + conn.meta.user : "") + " · carteira com as contas dele" : conn.meta.accountName + " · " + conn.meta.accountId) + (conn.meta.via === "mcp" ? " · via MCP" : " · via API") : "Marketing API ou MCP da Meta", live && live.errors && live.errors.meta)}
       ${!chOn("google") ? soon("google", "Google Ads", "Campanhas, investimento, cliques e conversões") : card("google", "Google Ads", "Campanhas, investimento, conversões e receita pela API oficial do Google Ads", googleOn(conn), googleOn(conn) ? conn.google.customerName : "Login com a conta Google", live && live.errors && live.errors.google)}
       ${soon("tiktok", "TikTok Ads", "Campanhas e Spark Ads")}
-      ${soon("openai", "OpenAI Ads", "Anúncios no ChatGPT: campanhas, investimento e conversões", "var(--c-openai)")}
+      ${!chOn("chatgpt") ? null : card("chatgpt", "ChatGPT Ads", "Anúncios dentro do ChatGPT: campanhas, investimento, conversões e vendas pela API de anúncios da OpenAI", chatgptOn(conn), chatgptOn(conn) ? conn.chatgpt.accountName + " · " + conn.chatgpt.accountId : "Chave de API do Ads Manager", live && live.errors && live.errors.chatgpt)}
     </div>
     ${open === "meta" ? html`<${MetaConnectDrawer} client=${client} onUpdate=${onUpdate} onClose=${() => setOpen(null)} toast=${toast} agency=${isAgency} />` : null}
     ${open === "google" && chOn("google") ? html`<${GoogleConnectDrawer} client=${client} onUpdate=${onUpdate} onClose=${() => setOpen(null)} toast=${toast} />` : null}
+    ${open === "chatgpt" && chOn("chatgpt") ? html`<${ChatGPTAdsConnectDrawer} client=${client} onUpdate=${onUpdate} onClose=${() => setOpen(null)} toast=${toast} />` : null}
   </div>`;
 }
 
@@ -3845,8 +3911,8 @@ function DataProblem({ st, live, periodR, onJump, onPicker, connect, company, wh
   const errs = Object.entries(live.errors || {});
   if (st === "loading") return html`<div className="empty"><span className="empty-ico"><span className="spin" aria-hidden="true"></span></span><div className="empty-body"><h2>Buscando as campanhas de ${company}</h2><p>Lendo ${periodR.custom ? periodR.dates : periodR.label.toLowerCase()} nas contas conectadas. Leva alguns segundos.</p></div></div>`;
   if (st === "noconn") return html`<${EmptyBlock} icon="plug" title=${"Conecte uma conta de anúncio para ver " + what}
-    acts=${html`<button className="btn btn-primary" onClick=${() => connect("meta")}><${Icon} n="plug" s=${14} />Conectar Meta Ads</button>${chOn("google") ? html`<button className="btn btn-line" onClick=${() => connect("google")}><span className="ch-dot" style=${{ background: CH.google.color }}></span>Conectar Google Ads</button>` : null}`}
-    steps=${[{ t: dt("Conecte o Meta Ads ou o Google Ads em Integrações", "Conecte o Meta Ads em Integrações") }, { t: "Escolha a conta de anúncio de " + company }, { t: "Os números aparecem aqui e em todas as telas" }]}>
+    acts=${html`<button className="btn btn-primary" onClick=${() => connect("meta")}><${Icon} n="plug" s=${14} />Conectar Meta Ads</button>${chOn("google") ? html`<button className="btn btn-line" onClick=${() => connect("google")}><span className="ch-dot" style=${{ background: CH.google.color }}></span>Conectar Google Ads</button>` : null}${chOn("chatgpt") ? html`<button className="btn btn-line" onClick=${() => connect("chatgpt")}><span className="ch-dot" style=${{ background: CH.chatgpt.color }}></span>Conectar ChatGPT Ads</button>` : null}`}
+    steps=${[{ t: dt("Conecte o Meta Ads, o Google Ads ou o ChatGPT Ads em Integrações", "Conecte o Meta Ads em Integrações") }, { t: "Escolha a conta de anúncio de " + company }, { t: "Os números aparecem aqui e em todas as telas" }]}>
     <p>${company} ainda não tem nenhuma conta de anúncio conectada. Sem ela, não há campanhas para analisar.</p><//>`;
   if (st === "error") return html`<${EmptyBlock} icon="alert" tone="bad" title=${"Não conseguimos ler as campanhas de " + company}
     acts=${html`<button className="btn btn-primary" onClick=${live.reload}><${Icon} n="refresh" s=${14} />Tentar de novo</button><button className="btn btn-line" onClick=${() => connect(errs.length ? errs[0][0] : "meta")}>Revisar conexão</button>`}>
@@ -3891,7 +3957,7 @@ function SetupHome({ user, company, st, live, periodR, onJump, onPicker, connect
           <p>O copilot, o painel e os insights trabalham com os dados das suas contas de anúncio. ${st === "noconn" ? "Comece conectando uma conta: leva uns 3 minutos." : "Falta pouco."}</p>
         </div>
         <ol className="setup">
-          ${step(1, false, "Conta de anúncio", st === "noconn" ? dt("Conecte o Meta Ads ou o Google Ads para o copilot ler as campanhas.", "Conecte o Meta Ads para o copilot ler as campanhas.") : st === "loading" ? "Lendo as campanhas da conta conectada." : st === "error" ? "A conexão está com erro. Revise para voltar a ler as campanhas." : "Conectada, mas sem investimento " + perPhrase(periodR) + ".", accPill,
+          ${step(1, false, "Conta de anúncio", st === "noconn" ? dt("Conecte o Meta Ads, o Google Ads ou o ChatGPT Ads para o copilot ler as campanhas.", "Conecte o Meta Ads para o copilot ler as campanhas.") : st === "loading" ? "Lendo as campanhas da conta conectada." : st === "error" ? "A conexão está com erro. Revise para voltar a ler as campanhas." : "Conectada, mas sem investimento " + perPhrase(periodR) + ".", accPill,
             st === "noconn" ? html`<button className="btn btn-sm btn-primary" onClick=${() => connect("meta")}>Conectar</button>` : st === "error" ? html`<button className="btn btn-sm btn-primary" onClick=${() => connect(Object.keys(live.errors || {})[0] || "meta")}>Revisar</button>` : st === "nodata" ? html`<button className="btn btn-sm btn-line" onClick=${() => go("overview")}>Ver detalhes</button>` : null)}
           ${step(2, !!ai.conn, "IA do copilot", ai.conn ? "Conectada: " + AI_PROVIDERS[ai.conn.provider].name + " · " + ai.conn.model : "Conecte Claude, ChatGPT ou Groq com uma chave de API para conversar com o copilot.", ai.conn ? null : ["pill-mute", "Pendente"],
             html`<button className=${"btn btn-sm " + (ai.conn ? "btn-ghost" : "btn-line")} onClick=${() => aiStore.open()}>${ai.conn ? "Gerenciar" : "Conectar"}</button>`)}
@@ -4397,7 +4463,7 @@ function ClientDrawer({ c, upd, api, decide, decBusy, inviteRes, setInviteRes, o
           <//>`}
         </section>` : null}
         <section className="stack" style=${{ gap: 10 }}><div className="eyebrow">Contas de anúncio</div>
-          ${[["meta", "Meta Ads", metaOn(c.conn) ? c.conn.meta.accountName + " · " + c.conn.meta.accountId : null], ["google", "Google Ads", googleOn(c.conn) ? c.conn.google.customerName : null]].filter(([k]) => chOn(k)).map(([k, l, d]) => html`<div key=${k} className="mod-row"><div><b style=${{ display: "flex", alignItems: "center", gap: 8 }}><span className="ch-dot" style=${{ background: CH[k].color }}></span>${l}</b><small>${d || "Não conectado"}</small></div><span className=${"pill " + (d ? "pill-good" : "pill-mute")}>${d ? "Conectado" : "Pendente"}</span></div>`)}
+          ${[["meta", "Meta Ads", metaOn(c.conn) ? c.conn.meta.accountName + " · " + c.conn.meta.accountId : null], ["google", "Google Ads", googleOn(c.conn) ? c.conn.google.customerName : null], ["chatgpt", "ChatGPT Ads", chatgptOn(c.conn) ? c.conn.chatgpt.accountName + " · " + c.conn.chatgpt.accountId : null]].filter(([k]) => chOn(k)).map(([k, l, d]) => html`<div key=${k} className="mod-row"><div><b style=${{ display: "flex", alignItems: "center", gap: 8 }}><span className="ch-dot" style=${{ background: CH[k].color }}></span>${l}</b><small>${d || "Não conectado"}</small></div><span className=${"pill " + (d ? "pill-good" : "pill-mute")}>${d ? "Conectado" : "Pendente"}</span></div>`)}
           <div className="mod-row"><div><b>Metas</b><small>Usadas nos insights e no copilot</small></div><span className="num" style=${{ fontWeight: 700, textAlign: "right" }}>${anyGoal(goalsOf(c)) ? goalsSummary(goalsOf(c)) : "Não definidas"}</span></div>
           <div><button className="btn btn-line btn-sm" disabled=${c.status === "suspenso"} onClick=${() => onImpersonate(c.id, "integrations")}><${Icon} n="plug" s=${14} />Conectar contas deste cliente</button></div>
           <div className="card-sub">Abre a plataforma como ${c.company}, direto em Integrações. ${api.server ? "As conexões ficam no cadastro do cliente e aparecem para ele em qualquer computador." : "As conexões ficam salvas neste navegador."}</div></section>
