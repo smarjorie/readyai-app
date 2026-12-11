@@ -110,7 +110,7 @@ O app lê os anúncios dentro do ChatGPT pela API de anúncios da OpenAI (`https
 
 - Cada chave vale para **uma conta de anúncio**. Para outra conta, crie outra chave.
 - Não é a chave do copilot (platform.openai.com). São chaves diferentes.
-- A OpenAI não oferece chave só de leitura: a chave também permite alterar campanhas. O app só lê, e a chave fica no cadastro do cliente como o token da Meta.
+- Prefira uma chave com acesso somente leitura: o app só lê, e uma chave completa também permitiria alterar campanhas. A chave fica no cadastro do cliente como o token da Meta.
 - Investimento, impressões e cliques vêm de `GET /ad_account/insights` por campanha. Conversões e vendas atribuídas vêm de `POST /conversions/insights` (Pixel e Conversions API da OpenAI). Campanhas sem venda atribuída ficam fora do ROAS e são avaliadas pelo CPA.
 - Se a conta não mede conversões, o painel segue com investimento, impressões e cliques e mostra o motivo.
 - Contas em outra moeda aparecem na moeda da conta, sem conversão para reais (com aviso).

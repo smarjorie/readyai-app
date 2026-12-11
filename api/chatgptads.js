@@ -1,6 +1,6 @@
 // ChatGPT Ads pela API de anúncios da OpenAI (https://api.ads.openai.com/v1).
 // Cada chave da API vale para uma única conta de anúncio e é criada no Ads Manager, em Configurações › Geral › Chaves de API.
-// A chave permite alterar campanhas (a OpenAI não oferece chave só de leitura); aqui ela só é usada para ler.
+// A chave pode ser só de leitura (a documentação diz que ela chama todas as rotas de leitura), e aqui ela só é usada para ler.
 // Devolve as campanhas no mesmo formato de /api/meta e /api/google, então o painel funciona igual.
 //
 // POST /api/chatgptads { action: "account" }          header: x-oads-key -> { accounts: [{ id, name, currency, timezone, status, active }] }
@@ -70,6 +70,17 @@ const r2 = v => Math.round(v * 100) / 100;
 const micros = v => num(v) / 1e6;
 // o exemplo da documentação traz spend em moeda (18.42); se vier em micros, converte
 const spendOf = r => r.spend_micros != null ? micros(r.spend_micros) : num(r.spend);
+// as linhas vêm com chaves planas (campaign_id, spend, impressions, clicks); partes da referência mostram
+// também a forma com o nível na frente (campaign_spend, ad_account_spend_micros), então aceitamos as duas
+const FLAT = ["spend", "spend_micros", "impressions", "clicks"];
+function flat(r, level) {
+  const o = { ...r };
+  for (const k of FLAT) if (o[k] == null && r[level + "_" + k] != null) o[k] = r[level + "_" + k];
+  if (o.campaign_id == null && r["campaign.id"] != null) o.campaign_id = r["campaign.id"];
+  if (o.campaign_name == null && r["campaign.name"] != null) o.campaign_name = r["campaign.name"];
+  if (o.readable_time == null && r["metadata.readable_time"] != null) o.readable_time = r["metadata.readable_time"];
+  return o;
+}
 const ymd = d => d.toISOString().slice(0, 10);
 const addDays = (s, n) => ymd(new Date(Date.parse(s + "T00:00:00Z") + n * DAY));
 
@@ -112,14 +123,15 @@ async function account(key) {
 }
 
 // métricas de entrega (impressões, cliques, investimento) por campanha ou da conta inteira
-function delivery(key, range, level, granularity) {
-  return all(key, "/ad_account/insights", {
+async function delivery(key, range, level, granularity) {
+  const rows = await all(key, "/ad_account/insights", {
     aggregation_level: level,
     time_granularity: granularity,
     time_ranges: [{ type: "date_range", since: range.since, until: range.until }], // "until" é inclusivo
     fields: ["metadata.readable_time", ...(level === "campaign" ? ["campaign.id", "campaign.name"] : []), `${level}.impressions`, `${level}.clicks`, `${level}.spend`],
     limit: 2000,
   });
+  return rows.map(r => flat(r, level));
 }
 
 // conversões e vendas atribuídas (Pixel / Conversions API da OpenAI)
