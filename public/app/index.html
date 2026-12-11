@@ -3030,7 +3030,7 @@ function Portfolio({ chat, openClient, toast, agency, rows, user }) {
       "", "Enviado pela metrikabr"].join("\n");
   };
   return html`<div className="stack pf">
-    <${PageHead} title=${hi ? hi + ", esta é a sua carteira de clientes" : "Carteira de clientes"} sub=${(isReal ? rows.length + (rows.length === 1 ? " conta de anúncio da Meta" : " contas de anúncio da Meta") + " da " + agency + ", cada uma como um cliente. " : rows.length + " clientes e " + nAcc + " contas de anúncio da " + agency + ". ") + todayLine}
+    <${PageHead} title=${hi ? hi + ", esta é a sua carteira de clientes" : "Carteira de clientes"} sub=${(isReal ? rows.length + (rows.length === 1 ? " conta de anúncio" : " contas de anúncio") + (rows.every(r => r.ch === rows[0].ch) && rows[0] && CH[rows[0].ch] ? " do " + CH[rows[0].ch].label.replace(" Ads", "") : "") + " da " + agency + ", cada uma como um cliente. " : rows.length + " clientes e " + nAcc + " contas de anúncio da " + agency + ". ") + todayLine}
       right=${html`<button className="btn btn-primary" onClick=${() => setWa(true)}><${Icon} n="send" s=${14} />Enviar relatórios da carteira</button>`} />
     <div className="ops">${tiles.map(x => { const I = ISSUE[x.t]; const on = f === x.t; return html`<button key=${x.t} type="button" className=${"op" + (on ? " on" : "")} style=${{ "--sev": I.c }} onClick=${() => setF(on ? "all" : x.t)} aria-pressed=${on}>
       <span className="op-top"><span className="op-ico"><${Icon} n=${I.icon} s=${15} /></span>${I.short}</span>
@@ -3068,7 +3068,7 @@ function Portfolio({ chat, openClient, toast, agency, rows, user }) {
         ${exp[r.id] ? html`<tr className="confirm-row"><td colSpan="8"><div className="acc-list">${r.accounts.map(a => html`<div key=${a.ch} className="acc-item">${chIcon(a.ch)}<b>${CH[a.ch].label}</b><span className="mono" style=${{ color: "var(--muted)" }}>${a.id}</span><span style=${{ color: "var(--muted)", fontSize: 12 }}>via ${a.parent}</span>
           ${a.issue ? html`<span className=${"pill " + ISSUE[a.issue.t].pill}>${a.issue.text}</span>` : html`<span className="pill pill-good"><span className="dot"></span>Entregando</span>`}</div>`)}</div></td></tr>` : null}
       <//>`)}</tbody></table></div></div>
-    <p className="demo-note"><${Icon} n="eye" s=${13} />${isReal ? "Contas lidas pelo token da Meta. O ritmo do mês aparece quando houver orçamento mensal por cliente." + dt(" Google Ads e TikTok entram na carteira na próxima etapa.", "") : "Carteira de exemplo. Conecte o token da Meta em Integrações da agência para ver as contas reais."}</p>
+    <p className="demo-note"><${Icon} n="eye" s=${13} />${isReal ? "Contas lidas pelo token da Meta e pelas chaves do ChatGPT Ads. O ritmo do mês aparece quando houver orçamento mensal por cliente." + dt(" Google Ads e TikTok entram na carteira na próxima etapa.", "") : "Carteira de exemplo. Conecte o token da Meta em Integrações da agência para ver as contas reais."}</p>
     ${wa ? html`<${WaReport} text=${waText()} defPhone=${user && user.phone} onClose=${() => setWa(false)} toast=${toast} />` : null}
   </div>`;
 }
@@ -3297,6 +3297,17 @@ const metaOn = conn => !!(conn && conn.meta && conn.meta.token && conn.meta.acco
 const googleOn = conn => !!(conn && conn.google && conn.google.via === "api" && conn.google.customerId);
 // ChatGPT Ads pela API de anúncios da OpenAI: a chave vale para uma conta só, então guardamos a chave e a conta dela
 const chatgptOn = conn => !!(chOn("chatgpt") && conn && conn.chatgpt && conn.chatgpt.key && conn.chatgpt.accountId);
+// na agência, cada chave do ChatGPT Ads é de uma conta e vira um cliente da carteira (a principal e as adicionais)
+const chatgptList = conn => !chOn("chatgpt") || !conn ? [] : [conn.chatgpt].concat(Array.isArray(conn.chatgptAccounts) ? conn.chatgptAccounts : [])
+  .filter(x => x && x.key && x.accountId).filter((x, i, a) => a.findIndex(y => y.accountId === x.accountId) === i);
+// canais com dados reais que ainda não foram conectados: viram só um aviso, sem travar a tela
+// (na agência, só os canais que montam a carteira: Meta e ChatGPT Ads)
+const missingChannels = (conn, agency) => [["meta", metaOn(conn)], ["google", googleOn(conn)], ["chatgpt", agency ? chatgptList(conn).length > 0 : chatgptOn(conn)]]
+  .filter(([k, on]) => chOn(k) && !on && !(agency && k === "google")).map(([k]) => k);
+function MissingNote({ missing, go }) {
+  if (!missing || !missing.length) return null;
+  return html`<span className="band-note" style=${{ display: "inline-flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}><${Icon} n="plug" s=${13} />Não ${missing.length === 1 ? "conectado" : "conectados"}: ${missing.map(k => CH[k].label).join(", ")}<button type="button" className="btn btn-sm btn-ghost" onClick=${() => go("integrations")}>Conectar</button></span>`;
+}
 const authHeader = () => { const s = store.get(SESSION_KEY, null); return s && s.token ? { authorization: "Bearer " + s.token } : {}; };
 
 /* ================= período das consultas ================= */
@@ -3483,11 +3494,12 @@ function NoDataNotice({ live, periodR, onJump, onPicker, onIntegrations, card })
       ${!last && onIntegrations ? html`<button className="btn btn-sm btn-line" onClick=${onIntegrations}>Ver integrações</button>` : null}
     </div></div>`;
 }
-function DataBand({ live, company, go, isLive, periodR, onJump, onPicker }) {
+function DataBand({ live, company, go, isLive, periodR, onJump, onPicker, missing }) {
   if (live.status === "loading") return html`<div className="data-band"><span className="spin" aria-hidden="true"></span><span>Buscando as campanhas conectadas…</span></div>`;
   const errs = Object.entries(live.errors || {});
   if (isLive) return html`<div className="data-band live"><span className="pill pill-good"><span className="dot"></span>Dados reais</span>
     <span className="band-src">${live.sources.map(s => html`<span key=${s.ch} className="acc-chip"><span className="ch-dot" style=${{ background: CH[s.ch].color }}></span>${CH[s.ch].label} · ${s.label}</span>`)}</span>
+    <${MissingNote} missing=${missing} go=${go} />
     ${errs.length ? html`<span className="band-err">${errs.map(([ch, m]) => CH[ch].label + ": " + m).join(" ")}</span>` : html`${staleSince(live.lastSpend) ? html`<span className="stale-pill" title="Nenhuma campanha gastou desde esta data. Os números do período não mudam até a conta voltar a veicular."><${Icon} n="alert" s=${13} />Sem veiculação desde ${staleSince(live.lastSpend)}</span>` : null}<span className="band-note hide-sm">${periodR.custom ? periodR.dates : periodR.label + " (" + periodR.dates + ")"} · atualizado às ${live.at ? live.at.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }) : ""}</span>`}
     <button className="btn btn-sm btn-line" onClick=${live.reload}>Atualizar</button></div>`;
   if (errs.length) return html`<div className="data-band err"><${Icon} n="alert" s=${15} /><span style=${{ flex: 1, minWidth: 200 }}>${errs.map(([ch, m]) => html`<span key=${ch} style=${{ display: "block" }}><b>${CH[ch].label}:</b> ${m}</span>`)}<span style=${{ display: "block", color: "var(--muted-2)" }}>Enquanto isso, o painel mostra dados de exemplo.</span></span>
@@ -3694,8 +3706,15 @@ function GoogleConnectDrawer({ client, onUpdate, onClose, toast }) {
     </aside><//>`;
 }
 
-function ChatGPTAdsConnectDrawer({ client, onUpdate, onClose, toast }) {
-  const cur = chatgptOn(client.conn) ? client.conn.chatgpt : null;
+function ChatGPTAdsConnectDrawer({ client, onUpdate, onClose, toast, agency }) {
+  const cur = !agency && chatgptOn(client.conn) ? client.conn.chatgpt : null;
+  const list = agency ? chatgptList(client.conn) : [];
+  // guarda a lista da agência: a primeira em conn.chatgpt e as demais em conn.chatgptAccounts
+  const saveList = next => {
+    const c = { ...(client.conn || {}) };
+    if (next.length) { c.chatgpt = next[0]; c.chatgptAccounts = next.slice(1); } else { delete c.chatgpt; delete c.chatgptAccounts; }
+    onUpdate({ conn: c });
+  };
   const [key, setKey] = useState(cur ? cur.key : ""); const [show, setShow] = useState(false);
   const [acc, setAcc] = useState(null); const [busy, setBusy] = useState(false); const [err, setErr] = useState(null);
   const find = async e => {
@@ -3709,7 +3728,9 @@ function ChatGPTAdsConnectDrawer({ client, onUpdate, onClose, toast }) {
   };
   const save = () => {
     if (!acc) return;
-    onUpdate({ conn: { ...(client.conn || {}), chatgpt: { key: key.trim(), accountId: acc.id, accountName: acc.name, currency: acc.currency, at: new Date().toISOString() } } });
+    const entry = { key: key.trim(), accountId: acc.id, accountName: acc.name, currency: acc.currency, at: new Date().toISOString() };
+    if (agency) { saveList(list.filter(x => x.accountId !== acc.id).concat([entry])); toast("Conta adicionada à carteira: " + acc.name); onClose(); return; }
+    onUpdate({ conn: { ...(client.conn || {}), chatgpt: entry } });
     toast("ChatGPT Ads conectado: " + acc.name); onClose();
   };
   // já conectado: confere a conta na hora, sem colar a chave de novo
@@ -3717,11 +3738,14 @@ function ChatGPTAdsConnectDrawer({ client, onUpdate, onClose, toast }) {
   return html`<${Fragment}><div className="drawer-bg" style=${{ zIndex: 60 }} onClick=${onClose}></div>
     <aside className="drawer" style=${{ zIndex: 61 }} role="dialog" aria-modal="true" aria-label="Conectar ChatGPT Ads">
       <div className="drawer-head"><div><div className="eyebrow">Integração · ${client.company}</div><h2 style=${{ fontSize: 20, fontWeight: 700 }}>Conectar ChatGPT Ads</h2>
-        <div className="card-sub">Leitura das campanhas de anúncios no ChatGPT pela API de anúncios da OpenAI, com a chave da conta.</div></div>
+        <div className="card-sub">${agency ? "Cada chave é de uma conta de anúncio e vira um cliente na carteira." : "Leitura das campanhas de anúncios no ChatGPT pela API de anúncios da OpenAI, com a chave da conta."}</div></div>
         <button type="button" className="btn btn-ghost btn-sm" onClick=${onClose} aria-label="Fechar"><${Icon} n="x" /></button></div>
       <div className="drawer-body">
+        ${agency && list.length ? html`<div className="stack" style=${{ gap: 8, marginBottom: 16 }}><b>Contas na carteira</b><div className="acc-list">${list.map(x => html`<div key=${x.accountId} className="acc-opt">
+            <span style=${{ minWidth: 0, flex: 1 }}><b>${x.accountName}</b><span className="mono">${x.accountId}</span></span>
+            <button type="button" className="btn btn-sm btn-ghost" onClick=${() => { saveList(list.filter(y => y.accountId !== x.accountId)); toast("Conta removida da carteira: " + x.accountName); onClose(); }}>Remover</button></div>`)}</div></div>` : null}
         <ol className="steps">
-          <li className=${acc ? "done" : "on"}><b>Chave de API do ChatGPT Ads</b>
+          <li className=${acc ? "done" : "on"}><b>${agency && list.length ? "Adicionar outra conta" : "Chave de API do ChatGPT Ads"}</b>
             <form onSubmit=${find} className="stack" style=${{ gap: 8, marginTop: 8 }}>
               <div className="pass-wrap"><input id="oads-key" className="input mono" style=${{ fontSize: 13 }} type=${show ? "text" : "password"} autoComplete="off" spellCheck="false" placeholder="Chave criada no Ads Manager" value=${key} onInput=${e => { setKey(e.target.value); setAcc(null); }} />
                 <button type="button" className="pass-eye" onClick=${() => setShow(!show)} aria-label=${show ? "Ocultar chave" : "Mostrar chave"}><${Icon} n=${show ? "eyeOff" : "eye"} s=${16} /></button></div>
@@ -3747,7 +3771,7 @@ function ChatGPTAdsConnectDrawer({ client, onUpdate, onClose, toast }) {
       </div>
       <div className="drawer-foot">
         ${cur ? html`<button type="button" className="btn btn-line" onClick=${() => { const c = { ...(client.conn || {}) }; delete c.chatgpt; onUpdate({ conn: c }); toast("ChatGPT Ads desconectado"); onClose(); }}>Desconectar</button>` : html`<button type="button" className="btn btn-line" onClick=${onClose}>Cancelar</button>`}
-        <button type="button" className="btn btn-primary" disabled=${!acc} onClick=${save}>${cur && acc && acc.id !== cur.accountId ? "Trocar para esta conta" : "Conectar conta"}</button>
+        <button type="button" className="btn btn-primary" disabled=${!acc} onClick=${save}>${agency ? (acc && list.some(x => x.accountId === acc.id) ? "Atualizar a chave desta conta" : "Adicionar à carteira") : cur && acc && acc.id !== cur.accountId ? "Trocar para esta conta" : "Conectar conta"}</button>
       </div>
     </aside><//>`;
 }
@@ -3769,16 +3793,16 @@ function AdIntegrations({ client, onUpdate, toast, isAgency, live, openCh, clear
     <span className="mono" style=${{ color: "var(--muted)" }}>Ainda sem conector</span></article>`;
   return html`<div className="stack" style=${{ gap: 10 }}>
     <div className="eyebrow">Contas de anúncio</div>
-    ${isAgency ? html`<p className="card-sub">Na agência, todas as contas de anúncio que o token da Meta acessa viram clientes da carteira. ${dt(" Google Ads, TikTok e ChatGPT Ads ainda não entram na carteira.", "")}</p>` : null}
+    ${isAgency ? html`<p className="card-sub">Na agência, todas as contas de anúncio que o token da Meta acessa viram clientes da carteira.${chOn("chatgpt") ? " No ChatGPT Ads, cada chave é de uma conta e também vira um cliente." : ""} ${dt(" Google Ads e TikTok ainda não entram na carteira.", "")}</p>` : null}
     <div className="grid g2">
       ${card("meta", "Meta Ads", "Campanhas, investimento, compras e receita pela Marketing API ou pelo MCP oficial da Meta", metaOn(conn), metaOn(conn) ? (isAgency ? "Token" + (conn.meta.user ? " de " + conn.meta.user : "") + " · carteira com as contas dele" : conn.meta.accountName + " · " + conn.meta.accountId) + (conn.meta.via === "mcp" ? " · via MCP" : " · via API") : "Marketing API ou MCP da Meta", live && live.errors && live.errors.meta)}
       ${!chOn("google") ? soon("google", "Google Ads", "Campanhas, investimento, cliques e conversões") : card("google", "Google Ads", "Campanhas, investimento, conversões e receita pela API oficial do Google Ads", googleOn(conn), googleOn(conn) ? conn.google.customerName : "Login com a conta Google", live && live.errors && live.errors.google)}
       ${soon("tiktok", "TikTok Ads", "Campanhas e Spark Ads")}
-      ${!chOn("chatgpt") ? null : card("chatgpt", "ChatGPT Ads", "Anúncios dentro do ChatGPT: campanhas, investimento, conversões e vendas pela API de anúncios da OpenAI", chatgptOn(conn), chatgptOn(conn) ? conn.chatgpt.accountName + " · " + conn.chatgpt.accountId : "Chave de API do Ads Manager", live && live.errors && live.errors.chatgpt)}
+      ${!chOn("chatgpt") ? null : card("chatgpt", "ChatGPT Ads", "Anúncios dentro do ChatGPT: campanhas, investimento, conversões e vendas pela API de anúncios da OpenAI", chatgptOn(conn), isAgency && chatgptList(conn).length ? (n => n + (n === 1 ? " conta na carteira" : " contas na carteira"))(chatgptList(conn).length) : chatgptOn(conn) ? conn.chatgpt.accountName + " · " + conn.chatgpt.accountId : isAgency ? "Uma chave por conta de cliente" : "Chave de API do Ads Manager", live && live.errors && live.errors.chatgpt)}
     </div>
     ${open === "meta" ? html`<${MetaConnectDrawer} client=${client} onUpdate=${onUpdate} onClose=${() => setOpen(null)} toast=${toast} agency=${isAgency} />` : null}
     ${open === "google" && chOn("google") ? html`<${GoogleConnectDrawer} client=${client} onUpdate=${onUpdate} onClose=${() => setOpen(null)} toast=${toast} />` : null}
-    ${open === "chatgpt" && chOn("chatgpt") ? html`<${ChatGPTAdsConnectDrawer} client=${client} onUpdate=${onUpdate} onClose=${() => setOpen(null)} toast=${toast} />` : null}
+    ${open === "chatgpt" && chOn("chatgpt") ? html`<${ChatGPTAdsConnectDrawer} client=${client} onUpdate=${onUpdate} onClose=${() => setOpen(null)} toast=${toast} agency=${isAgency} />` : null}
   </div>`;
 }
 
@@ -3800,19 +3824,29 @@ function Locked({ mod, plan }) {
     <p style=${{ fontSize: 13, color: "var(--muted)" }}>Para liberar, fale com seu gestor de conta: <span className="mono" style=${{ userSelect: "all", color: "var(--ink)" }}>comercial@metrikabr.com</span></p></div>`;
 }
 
-/* ================= carteira da agência com as contas reais do token da Meta ================= */
+/* ================= carteira da agência: contas do token da Meta e chaves do ChatGPT Ads ================= */
 function usePortfolio(client, enabled) {
   const m = enabled && metaOn(client.conn) ? client.conn.meta : null;
+  const gl = enabled ? chatgptList(client.conn) : [];
   const [tick, setTick] = useState(0);
   const [st, setSt] = useState({ status: "idle", accounts: [] });
-  const key = JSON.stringify([m && m.token.slice(-8), m && m.via, tick]);
+  const key = JSON.stringify([m && m.token.slice(-8), m && m.via, gl.map(g => g.accountId + g.key.slice(-6)), tick]);
   useEffect(() => {
-    if (!m) { setSt({ status: "idle", accounts: [] }); return; }
+    if (!m && !gl.length) { setSt({ status: "idle", accounts: [] }); return; }
     let dead = false;
     setSt(s => ({ ...s, status: "loading", error: null }));
-    apiPost(metaApi(m), { action: "portfolio" }, { "x-meta-token": m.token })
-      .then(j => { if (!dead) setSt({ status: "ready", accounts: j.accounts || [], truncated: j.truncated, at: new Date() }); })
-      .catch(e => { if (!dead) setSt({ status: "error", accounts: [], error: e.message }); });
+    const Z = { spend: 0, revenue: 0, purchases: 0, clicks: 0, impr: 0 };
+    Promise.all([
+      m ? apiPost(metaApi(m), { action: "portfolio" }, { "x-meta-token": m.token }).then(j => ({ ok: true, accounts: (j.accounts || []).map(a => ({ ...a, ch: "meta" })), truncated: j.truncated }), e => ({ ok: false, error: e.message })) : null,
+      // uma chave com erro vira um cliente com pendência, sem derrubar o resto da carteira
+      ...gl.map(g => apiPost("/api/chatgptads", { action: "portfolio" }, { "x-oads-key": g.key }).then(j => j.account,
+        e => ({ id: g.accountId, name: g.accountName || g.accountId, ch: "chatgpt", status: 0, failed: true, reason: e.message, business: "ChatGPT Ads", m30: Z, w1: Z, w0: Z, yday: 0, month: 0 }))),
+    ]).then(([mr, ...gr]) => {
+      if (dead) return;
+      if (mr && !mr.ok && !gr.length) return setSt({ status: "error", accounts: [], error: mr.error });
+      const accounts = (mr && mr.ok ? mr.accounts : []).concat(gr.filter(Boolean)).sort((x, y) => (y.m30.spend - x.m30.spend) || String(x.name).localeCompare(String(y.name), "pt-BR"));
+      setSt({ status: "ready", accounts, truncated: mr && mr.truncated, metaError: mr && !mr.ok ? mr.error : null, metaN: mr && mr.ok ? mr.accounts.length : 0, gptN: gr.length, at: new Date() });
+    });
     return () => { dead = true; };
   }, [key]);
   return { ...st, reload: () => setTick(t => t + 1) };
@@ -3822,16 +3856,19 @@ function usePortfolio(client, enabled) {
 function livePortfolioRows(accounts, target) {
   const BLOCK = { 2: "Conta desativada", 3: "Pagamento pendente: entrega parada", 7: "Conta em análise pela Meta", 8: "Pagamento pendente: entrega parada", 9: "Período de carência do pagamento", 100: "Encerramento pendente", 101: "Conta encerrada" };
   return accounts.map(a => {
+    const ch = a.ch || "meta";
     const m = a.m30, w1 = a.w1, w0 = a.w0;
     const tracked = m.revenue > 0 ? m.spend : 0;
     const t = { spend: m.spend, revenue: m.revenue, purchases: m.purchases, clicks: m.clicks, impr: m.impr, tracked, roas: m.revenue / tracked, cpa: m.spend / m.purchases, ctr: m.clicks / m.impr, ticket: m.revenue / m.purchases };
     const issues = [];
-    if (a.status !== 1) issues.push({ t: "block", ch: "meta", text: (BLOCK[a.status] || "Conta com restrição") + (a.reason ? " (" + a.reason + ")" : ""), act: "Ver conta", go: "overview" });
+    if (a.status !== 1) issues.push({ t: "block", ch, act: ch === "chatgpt" && a.failed ? "Ver integrações" : "Ver conta", go: ch === "chatgpt" && a.failed ? "integrations" : "overview",
+      text: ch === "chatgpt" ? (a.failed ? "Não conseguimos ler a conta do ChatGPT Ads: " + a.reason : "Conta " + String(a.statusLabel || "inativa").toLowerCase() + " no ChatGPT Ads" + (a.reason ? " (" + a.reason + ")" : ""))
+        : (BLOCK[a.status] || "Conta com restrição") + (a.reason ? " (" + a.reason + ")" : "") });
     const r7 = w1.revenue / w1.spend;
     let waste7 = 0;
-    if (a.status === 1 && m.revenue > 0 && w1.spend >= 300 && r7 < 1.5) { waste7 = w1.spend; issues.push({ t: "waste", ch: "meta", text: "ROAS de " + xroas(r7) + " nos últimos 7 dias: " + brl(w1.spend) + " investidos", act: "Ver campanhas", go: "campaigns" }); }
-    if (a.status === 1 && m.purchases > 0 && w1.spend >= 100 && w1.purchases === 0) issues.push({ t: "track", ch: "meta", text: "Nenhuma conversão registrada em 7 dias, com " + brl(w1.spend) + " de gasto", act: "Ver visão geral", go: "overview" });
-    if (a.status === 1 && target && t.roas >= target * 1.5 && w1.spend > 0 && (!w1.revenue || r7 >= target)) issues.push({ t: "opp", ch: "meta", text: "ROAS de " + xroas(t.roas) + " em 30 dias, bem acima da meta", act: "Escalar", go: "campaigns" });
+    if (a.status === 1 && m.revenue > 0 && w1.spend >= 300 && r7 < 1.5) { waste7 = w1.spend; issues.push({ t: "waste", ch, text: "ROAS de " + xroas(r7) + " nos últimos 7 dias: " + brl(w1.spend) + " investidos", act: "Ver campanhas", go: "campaigns" }); }
+    if (a.status === 1 && m.purchases > 0 && w1.spend >= 100 && w1.purchases === 0) issues.push({ t: "track", ch, text: "Nenhuma conversão registrada em 7 dias, com " + brl(w1.spend) + " de gasto", act: "Ver visão geral", go: "overview" });
+    if (a.status === 1 && target && t.roas >= target * 1.5 && w1.spend > 0 && (!w1.revenue || r7 >= target)) issues.push({ t: "opp", ch, text: "ROAS de " + xroas(t.roas) + " em 30 dias, bem acima da meta", act: "Escalar", go: "campaigns" });
     const base7 = m.revenue > 0 ? [w1.revenue, w0.revenue] : [w1.spend, w0.spend];
     const d7 = base7[1] > 0 ? (base7[0] - base7[1]) / base7[1] : 0;
     issues.sort((x, y) => ISSUE[x.t].rank - ISSUE[y.t].rank);
@@ -3839,20 +3876,21 @@ function livePortfolioRows(accounts, target) {
     if (fin(t.roas) && t.roas < target) health -= Math.round((target - t.roas) / target * 40);
     if (a.status !== 1) health = Math.min(health, 40);
     health = Math.max(25, Math.min(96, health));
-    const seg = [a.business || "Meta Ads", m.spend > 0 ? null : "sem gasto em 30 dias"].filter(Boolean).join(" · ");
-    return { id: a.id, name: a.name, seg, target, budget: NaN, spent: a.month, chs: ["meta"], d7, issues, t, pace: NaN, over: 0, health, waste7, live: true, status: a.status,
-      accounts: [{ ch: "meta", id: a.id, parent: a.business || "acesso direto do token", issue: issues.find(i => i.t === "block" || i.t === "track") }],
+    const seg = [a.business || CH[ch].label, m.spend > 0 ? null : "sem gasto em 30 dias"].filter(Boolean).join(" · ");
+    return { id: a.id, name: a.name, seg, target, budget: NaN, spent: a.month, chs: [ch], ch, d7, issues, t, pace: NaN, over: 0, health, waste7, live: true, status: a.status,
+      accounts: [{ ch, id: a.id, parent: a.business || (ch === "chatgpt" ? "chave da conta" : "acesso direto do token"), issue: issues.find(i => i.t === "block" || i.t === "track") }],
       yday: a.yday, dayBudget: NaN };
   });
 }
 
-function PortfolioBand({ pf, go, demo, accountsN }) {
-  if (demo) return html`<div className="data-band demo"><${Icon} n="eye" s=${15} /><span style=${{ flex: 1, minWidth: 200 }}>Você está vendo uma <b>carteira de exemplo</b>. Conecte o token da Meta para carregar as contas de anúncio da agência como clientes.</span><button className="btn btn-sm btn-primary" onClick=${() => go("integrations")}><${Icon} n="plug" s=${14} />Conectar Meta Ads</button></div>`;
-  if (pf.status === "loading") return html`<div className="data-band"><span className="spin" aria-hidden="true"></span><span>Carregando as contas de anúncio do token da Meta…</span></div>`;
+function PortfolioBand({ pf, go, demo, accountsN, missing }) {
+  if (demo) return html`<div className="data-band demo"><${Icon} n="eye" s=${15} /><span style=${{ flex: 1, minWidth: 200 }}>Você está vendo uma <b>carteira de exemplo</b>. Conecte o token da Meta${chOn("chatgpt") ? " ou as chaves do ChatGPT Ads" : ""} para carregar as contas de anúncio da agência como clientes.</span><button className="btn btn-sm btn-primary" onClick=${() => go("integrations")}><${Icon} n="plug" s=${14} />Conectar canais</button></div>`;
+  if (pf.status === "loading") return html`<div className="data-band"><span className="spin" aria-hidden="true"></span><span>Carregando as contas de anúncio conectadas…</span></div>`;
   if (pf.status === "error") return html`<div className="data-band err"><${Icon} n="alert" s=${15} /><span style=${{ flex: 1, minWidth: 200 }}><b>Meta Ads:</b> ${pf.error} Enquanto isso, a carteira mostra dados de exemplo.</span><button className="btn btn-sm btn-line" onClick=${pf.reload}>Tentar de novo</button><button className="btn btn-sm btn-primary" onClick=${() => go("integrations")}>Ver integrações</button></div>`;
   if (pf.status === "ready" && !accountsN) return html`<div className="data-band"><${Icon} n="eye" s=${15} /><span style=${{ flex: 1, minWidth: 200 }}>O token é válido, mas não enxerga nenhuma conta de anúncio. A carteira mostra dados de exemplo.</span><button className="btn btn-sm btn-line" onClick=${() => go("integrations")}>Ver integrações</button></div>`;
   return html`<div className="data-band live"><span className="pill pill-good"><span className="dot"></span>Dados reais</span>
-    <span className="band-src"><span className="acc-chip"><span className="ch-dot" style=${{ background: CH.meta.color }}></span>Meta Ads · ${accountsN} ${accountsN === 1 ? "conta de anúncio" : "contas de anúncio"}${pf.truncated ? " (primeiras 100)" : ""}</span></span>
+    <span className="band-src">${[["meta", pf.metaN, pf.truncated ? " (primeiras 100)" : ""], ["chatgpt", pf.gptN, ""]].filter(([, n]) => n > 0).map(([ch, n, extra]) => html`<span key=${ch} className="acc-chip"><span className="ch-dot" style=${{ background: CH[ch].color }}></span>${CH[ch].label} · ${n} ${n === 1 ? "conta de anúncio" : "contas de anúncio"}${extra}</span>`)}</span>
+    ${pf.metaError ? html`<span className="band-err"><b>Meta Ads:</b> ${pf.metaError}</span>` : html`<${MissingNote} missing=${missing} go=${go} />`}
     <span className="band-note hide-sm">Últimos 30 dias · atualizado às ${pf.at ? pf.at.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }) : ""}</span>
     <button className="btn btn-sm btn-line" onClick=${pf.reload}>Atualizar</button></div>`;
 }
@@ -3975,11 +4013,11 @@ function SetupHome({ user, company, st, live, periodR, onJump, onPicker, connect
 }
 function PortfolioEmpty({ pf, hasToken, connect, agency, user }) {
   let blk;
-  if (!hasToken) blk = html`<${EmptyBlock} icon="users" title=${"Conecte o token da Meta para montar a carteira da " + agency}
-    acts=${html`<button className="btn btn-primary" onClick=${() => connect("meta")}><${Icon} n="plug" s=${14} />Conectar Meta Ads</button>`}
+  if (!hasToken) blk = html`<${EmptyBlock} icon="users" title=${"Conecte um canal para montar a carteira da " + agency}
+    acts=${html`<button className="btn btn-primary" onClick=${() => connect("meta")}><${Icon} n="plug" s=${14} />Conectar Meta Ads</button>${chOn("chatgpt") ? html`<button className="btn btn-line" onClick=${() => connect("chatgpt")}><span className="ch-dot" style=${{ background: CH.chatgpt.color }}></span>Conectar ChatGPT Ads</button>` : null}`}
     steps=${[{ t: "Gere um token com acesso às contas dos clientes no Business Manager" }, { t: "Cole o token em Integrações da agência" }, { t: "Cada conta de anúncio vira um cliente na carteira" }]}>
-    <p>Cada conta de anúncio que o token acessa vira um cliente aqui, com saúde, pendências e gasto do dia.</p><//>`;
-  else if (pf.status === "loading" || pf.status === "idle") blk = html`<div className="empty"><span className="empty-ico"><span className="spin" aria-hidden="true"></span></span><div className="empty-body"><h2>Carregando a carteira</h2><p>Lendo as contas de anúncio que o token da Meta acessa.</p></div></div>`;
+    <p>Cada conta de anúncio que o token da Meta acessa${chOn("chatgpt") ? " e cada chave do ChatGPT Ads" : ""} vira um cliente aqui, com saúde, pendências e gasto do dia.</p><//>`;
+  else if (pf.status === "loading" || pf.status === "idle") blk = html`<div className="empty"><span className="empty-ico"><span className="spin" aria-hidden="true"></span></span><div className="empty-body"><h2>Carregando a carteira</h2><p>Lendo as contas de anúncio conectadas.</p></div></div>`;
   else if (pf.status === "error") blk = html`<${EmptyBlock} icon="alert" tone="bad" title="Não conseguimos ler as contas do token da Meta"
     acts=${html`<button className="btn btn-primary" onClick=${pf.reload}><${Icon} n="refresh" s=${14} />Tentar de novo</button><button className="btn btn-line" onClick=${() => connect("meta")}>Revisar conexão</button>`}>
     <ul className="empty-errs"><li><span className="ch-dot" style=${{ background: CH.meta.color }}></span><b>Meta Ads:</b> ${pf.error}</li></ul><p>${errHint(pf.error)}</p><//>`;
@@ -4016,8 +4054,10 @@ function ClientApp({ client, onLogout, impersonating, onBackToConsole, onUpdate,
   const goals = useMemo(() => demo && !client.goals && !posOr(client.targetRoas) ? { ...NO_GOALS, roas: TARGET_ROAS } : goalsOf(client), [demo, JSON.stringify(client.goals || null), client.targetRoas]);
   const target = goals.roas;
   const agencyMeta = isAgency && metaOn(client.conn);
-  const pf = usePortfolio(client, agencyMeta);
-  const livePf = agencyMeta && pf.status === "ready" && pf.accounts.length > 0;
+  const agencyGpt = isAgency && chatgptList(client.conn).length > 0;
+  const agencyConn = agencyMeta || agencyGpt;
+  const pf = usePortfolio(client, agencyConn);
+  const livePf = agencyConn && pf.status === "ready" && pf.accounts.length > 0;
   const pfRows = useMemo(() => !isAgency ? [] : livePf ? livePortfolioRows(pf.accounts, target) : demo ? portfolioRows() : [], [isAgency, livePf, pf.at, target, demo]);
   // agência sem contas: fica na carteira (ou em Integrações) até conectar
   const noRows = isAgency && !pfRows.length;
@@ -4033,7 +4073,9 @@ function ClientApp({ client, onLogout, impersonating, onBackToConsole, onUpdate,
     ACTIVE = { target: activeAcc.target, goals: { ...goals, roas: activeAcc.target }, health: row.health, prev: { spend: PREV.spend * activeAcc.k, revenue: PREV.revenue * activeAcc.k * activeAcc.rm * f, purchases: PREV.purchases * activeAcc.k * activeAcc.rm * f, clicks: PREV.clicks * activeAcc.k, impr: PREV.impr * activeAcc.k } };
   }
   // dados reais: a conta do cliente (Starter/Pro) ou a conta aberta na carteira da agência
-  const liveSrc = isAgency ? (livePf && activeRow ? { conn: { meta: { token: client.conn.meta.token, accountId: activeRow.id, accountName: activeRow.name, via: client.conn.meta.via } } } : { conn: {} }) : client;
+  const gptConn = id => chatgptList(client.conn).find(x => x.accountId === id);
+  const liveSrc = isAgency ? (livePf && activeRow ? (activeRow.ch === "chatgpt" ? { conn: gptConn(activeRow.id) ? { chatgpt: gptConn(activeRow.id) } : {} }
+    : metaOn(client.conn) ? { conn: { meta: { token: client.conn.meta.token, accountId: activeRow.id, accountName: activeRow.name, via: client.conn.meta.via } } } : { conn: {} }) : { conn: {} }) : client;
   // período das consultas: vale para todas as telas e fica salvo neste navegador
   const [period, setPeriodS] = useState(() => store.get("readyai_period", { id: "30d" }));
   const setPeriod = v => { setPeriodS(v); store.set("readyai_period", v); };
@@ -4143,7 +4185,7 @@ function ClientApp({ client, onLogout, impersonating, onBackToConsole, onUpdate,
   const emptyProps = { st: dataSt, live, periodR, onJump: jumpTo, onPicker: () => setPickerOpen(true), connect, company: accountName };
   if (!can) body = html`<${Locked} mod=${screen} plan=${client.plan} />`;
   else if (noData && DATA_SCREENS.includes(screen)) body = html`<${EmptyState} screen=${screen} ...${emptyProps} />`;
-  else if (screen === "portfolio" && noRows) body = html`<${PortfolioEmpty} pf=${pf} hasToken=${agencyMeta} connect=${connect} agency=${client.company} user=${client} />`;
+  else if (screen === "portfolio" && noRows) body = html`<${PortfolioEmpty} pf=${pf} hasToken=${agencyConn} connect=${connect} agency=${client.company} user=${client} />`;
   else if (screen === "overview") body = html`<${Overview} camps=${camps} days=${isLive ? live.days : demoDays(camps)} />`;
   else if (screen === "analytics") body = html`<${Analytics} camps=${camps} brk=${brk} />`;
   else if (screen === "campaigns") body = html`<${Campaigns} camps=${camps} setCamps=${setCamps} toast=${toast} chat=${chat} idle=${isLive ? live.idle : null} others=${isLive ? live.others : null} coverage=${isLive ? live.coverage : null} meta=${isLive ? brkMeta : null} period=${periodR} />`;
@@ -4196,8 +4238,8 @@ function ClientApp({ client, onLogout, impersonating, onBackToConsole, onUpdate,
           <span className="band-accs hide-sm">${activeRow.accounts.map(a => html`<span key=${a.ch} className="acc-chip">${html`<span className="ch-dot" style=${{ background: CH[a.ch].color }}></span>`}<span className="mono">${a.id}</span></span>`)}</span>
           <span className="band-note hide-sm">Ações e relatórios valem só para este cliente</span>
           <button className="btn btn-sm btn-line" onClick=${toPortfolio}><${Icon} n="users" s=${13} />Voltar para a carteira</button></div>` : null}
-        ${noData ? null : !isAgency ? html`<${DataBand} live=${live} company=${client.company} go=${go} isLive=${isLive} periodR=${periodR} onJump=${jumpTo} onPicker=${() => setPickerOpen(true)} />`
-          : screen === "portfolio" ? (noRows ? null : html`<${PortfolioBand} pf=${pf} go=${go} demo=${!agencyMeta} accountsN=${pf.accounts.length} />`)
+        ${noData ? null : !isAgency ? html`<${DataBand} live=${live} company=${client.company} go=${go} isLive=${isLive} missing=${missingChannels(client.conn, false)} periodR=${periodR} onJump=${jumpTo} onPicker=${() => setPickerOpen(true)} />`
+          : screen === "portfolio" ? (noRows ? null : html`<${PortfolioBand} pf=${pf} go=${go} demo=${!agencyConn} accountsN=${pf.accounts.length} missing=${missingChannels(client.conn, true)} />`)
           : isLive ? html`<${DataBand} live=${live} company=${activeRow.name} go=${go} isLive=${true} periodR=${periodR} onJump=${jumpTo} onPicker=${() => setPickerOpen(true)} />` : null}
         <div className=${"work" + (isHome ? " home" : showDock && !dockHidden ? "" : " no-dock")}>
           ${isHome && can && noData ? html`<${SetupHome} user=${client} company=${accountName} ...${emptyProps} go=${go} target=${target} />` : isHome && can && !waiting ? html`<${HomeCopilot} user=${client} client=${{ ...client, company: accountName }} chat=${chat} camps=${camps} insights=${insights} go=${go} />` : html`<div className="pane">${waiting ? html`<${AccountWait} live=${live} name=${activeRow.name} onBack=${toPortfolio} periodR=${periodR} onJump=${jumpTo} onPicker=${() => setPickerOpen(true)} />` : body}</div>`}
