@@ -44,13 +44,16 @@ async function ads(key, path, { query, body } = {}) {
   let j = null; try { j = raw ? JSON.parse(raw) : null; } catch (e) {}
   if (r.ok) return j || {};
   const msg = j && ((j.error && (j.error.message || j.error)) || j.message);
-  const detail = typeof msg === "string" ? msg.slice(0, 240) : "";
+  const full = typeof msg === "string" ? msg : "";
+  const detail = full.slice(0, 240);
   if (r.status === 401) throw new AdsError("A chave do ChatGPT Ads é inválida ou foi revogada. Gere uma nova no Ads Manager e conecte de novo.", 401, "unauthorized");
   if (r.status === 403) throw new AdsError("A chave não tem acesso a esse recurso da conta do ChatGPT Ads." + (detail ? " " + detail : ""), 403, "forbidden");
   if (r.status === 429) throw new AdsError("O ChatGPT Ads limitou as consultas por alguns minutos. Tente de novo daqui a pouco.", 429, "rate_limit");
   if (r.status === 413) throw new AdsError("O período tem dados demais para uma consulta. Escolha um período menor.", 400, "too_large");
   if (r.status >= 500) throw new AdsError("O ChatGPT Ads está instável agora. Tente de novo em instantes.", 502, "unavailable");
-  throw new AdsError("O ChatGPT Ads recusou a consulta" + (detail ? ": " + detail : ` (${r.status}).`), 400, "bad_request");
+  const err = new AdsError("O ChatGPT Ads recusou a consulta" + (detail ? ": " + detail : ` (${r.status}).`), 400, "bad_request");
+  err.detail = full; // a lista completa de campos aceitos vem aqui quando um campo é recusado
+  throw err;
 }
 
 // listas paginadas: segue o cursor "after" com o last_id da página anterior
@@ -124,15 +127,42 @@ async function account(key) {
 }
 
 // métricas de entrega (impressões, cliques, investimento) por campanha ou da conta inteira
+// campos aceitos que a API lista quando recusa um campo ("Each value in fields must be one of: a, b, c")
+function allowedFields(e) {
+  const m = /must be one of:\s*([\s\S]+)$/i.exec((e && e.detail) || "");
+  return m ? new Set(m[1].split(/[,\s]+/).map(x => x.trim().replace(/[.\]]+$/, "")).filter(Boolean)) : null;
+}
+
+// A API recusa métricas no nível da conta (ad_account.spend etc.: nesse nível ela só aceita id, nome, url e orçamento),
+// embora a documentação diga o contrário. Por isso a consulta é sempre por campanha, e os totais da conta
+// (e a série diária) são a soma das campanhas.
 async function delivery(key, range, level, granularity) {
-  const rows = await all(key, "/ad_account/insights", {
-    aggregation_level: level,
+  const want = ["metadata.readable_time", "campaign.id", "campaign.name", "campaign.impressions", "campaign.clicks", "campaign.spend"];
+  const q = fields => all(key, "/ad_account/insights", {
+    aggregation_level: "campaign",
     time_granularity: granularity,
     time_ranges: [{ type: "date_range", since: range.since, until: range.until }], // "until" é inclusivo
-    fields: ["metadata.readable_time", ...(level === "campaign" ? ["campaign.id", "campaign.name"] : []), `${level}.impressions`, `${level}.clicks`, `${level}.spend`],
-    limit: 2000,
+    fields, limit: 2000,
   });
-  return rows.map(r => flat(r, level));
+  let rows;
+  try { rows = await q(want); }
+  catch (e) {
+    // se a API recusar algum campo, tenta de novo só com os que ela aceita
+    const ok = allowedFields(e);
+    const keep = ok ? want.filter(f => ok.has(f)) : [];
+    if (!ok || !keep.includes("campaign.spend")) throw e;
+    rows = await q(keep);
+  }
+  rows = rows.map(r => flat(r, "campaign"));
+  if (level === "campaign") return rows;
+  const by = new Map();
+  for (const r of rows) {
+    const k = granularity === "daily" ? String(r.readable_time || r.start_time || "") : "total";
+    const o = by.get(k) || { readable_time: r.readable_time, start_time: r.start_time, spend: 0, impressions: 0, clicks: 0 };
+    o.spend += spendOf(r); o.impressions += num(r.impressions); o.clicks += num(r.clicks);
+    by.set(k, o);
+  }
+  return [...by.values()];
 }
 
 // conversões e vendas atribuídas (Pixel / Conversions API da OpenAI)
