@@ -5,6 +5,7 @@
 //
 // POST /api/chatgptads { action: "account" }          header: x-oads-key -> { accounts: [{ id, name, currency, timezone, status, active }] }
 // POST /api/chatgptads { action: "data", period }     header: x-oads-key -> campanhas no formato do painel
+// POST /api/chatgptads { action: "portfolio" }        header: x-oads-key -> a conta como cliente da carteira da agência (mesmo formato de /api/meta)
 
 import { periodOf } from "./_period.js";
 
@@ -251,6 +252,36 @@ async function data(key, period) {
   };
 }
 
+// hoje no fuso da conta (AAAA-MM-DD)
+function todayIn(tz) {
+  try { return new Intl.DateTimeFormat("en-CA", { timeZone: tz, year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date()); }
+  catch (e) { return ymd(new Date()); }
+}
+
+// a conta da chave como uma linha da carteira: 30 dias, as duas últimas semanas, ontem e o mês
+async function portfolio(key) {
+  const acc = await account(key);
+  const tz = acc.timezone, today = todayIn(tz);
+  const R = (a, b) => ({ since: addDays(today, -a), until: addDays(today, -b) });
+  const ranges = { m30: R(30, 1), w1: R(7, 1), w0: R(14, 8) };
+  const tot = rng => delivery(key, rng, "ad_account", "none").then(rows => rows[0] || {});
+  const conv = rng => conversions(key, rng, tz).then(rows => (rows || [])[0] || null).catch(e => { if (e.code === "unauthorized") throw e; return null; });
+  const [d30, dw1, dw0, dy, dm, c30, cw1, cw0] = await Promise.all([
+    tot(ranges.m30), tot(ranges.w1), tot(ranges.w0), tot(R(1, 1)), tot({ since: today.slice(0, 8) + "01", until: today }),
+    conv(ranges.m30), conv(ranges.w1), conv(ranges.w0),
+  ]);
+  const ins = (d, c) => ({ spend: r2(spendOf(d)), revenue: r2(sales(c)), purchases: r2(c ? num(c.conversions) : 0), clicks: num(d.clicks), impr: num(d.impressions) });
+  const active = acc.status === "active";
+  return { account: {
+    id: acc.id, name: acc.name, ch: "chatgpt",
+    status: active ? 1 : 0, statusLabel: active ? "Ativa" : (STATUS_PT[acc.status] || acc.status || "Inativa"),
+    reason: acc.review && acc.review !== "approved" ? "revisão: " + acc.review : "",
+    business: "ChatGPT Ads", currency: acc.currency,
+    m30: ins(d30, c30), w1: ins(dw1, cw1), w0: ins(dw0, cw0),
+    yday: r2(spendOf(dy)), month: r2(spendOf(dm)),
+  } };
+}
+
 export default async function handler(req, res) {
   if (req.method !== "POST") return send(res, 405, { error: "Use POST." });
   const key = String(req.headers["x-oads-key"] || "").trim();
@@ -263,6 +294,7 @@ export default async function handler(req, res) {
       return send(res, 200, { accounts: [{ ...a, active: a.status === "active", statusLabel: a.status === "active" ? "Ativa" : a.status || "—" }] });
     }
     if (body.action === "data") return send(res, 200, await data(key, body.period));
+    if (body.action === "portfolio") return send(res, 200, await portfolio(key));
     return send(res, 400, { error: "Ação desconhecida." });
   } catch (e) {
     if (e instanceof AdsError) return send(res, e.status, { error: e.message, code: e.code });
