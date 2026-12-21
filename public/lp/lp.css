@@ -1,4 +1,4 @@
-/* metrikabr · landing pages (gestores em / e agências em /agencias)
+/* AI Paid Media · landing pages (gestores em / e agências em /agencias)
    Dois visuais com a mesma estrutura: data-theme="dark" (escuro e tech) e data-theme="light" (claro e vibrante). */
 
 :root,[data-theme="dark"]{
@@ -67,10 +67,12 @@ button,input{font:inherit;color:inherit}
 .top.on-hero{color:var(--hero-ink)}
 .top.scrolled{background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:saturate(1.4) blur(12px);border-color:var(--line);color:var(--ink)}
 .brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:800;font-size:21px;letter-spacing:-.03em}
-.brand .br{color:var(--blue-2)}
-[data-theme="light"] .top.on-hero .brand .br{color:#bcd2ff}
-[data-theme="light"] .top.on-hero .brand rect:first-child{fill:#fff}
-[data-theme="light"] .top.on-hero .brand rect:not(:first-child){fill:#1e6bff}
+.brand svg{flex:none}
+.brand .bm{display:flex;flex-direction:column;line-height:1.05}
+.brand .bm b{font-weight:800;font-size:19px;letter-spacing:-.025em;white-space:nowrap}
+.brand .bm small{display:flex;align-items:center;gap:5px;font-size:12px;font-weight:600;letter-spacing:0;opacity:.72;margin-top:3px}
+.brand .blip-word{width:auto;display:block;margin-top:1px}
+[data-theme="light"] .top.on-hero .brand .bubble{fill:#fff}
 .top nav{display:flex;gap:26px;margin-right:auto}
 .top nav a{text-decoration:none;font-weight:600;font-size:15px;opacity:.82}
 .top nav a:hover,.top nav a[aria-current]{opacity:1}
@@ -99,7 +101,7 @@ button,input{font:inherit;color:inherit}
 .win-bar span{margin-left:12px;color:var(--muted);font-size:12px;font-weight:600}
 .app{display:grid;grid-template-columns:196px minmax(0,1fr)}
 .app-side{border-right:1px solid var(--line);padding:14px 10px;display:flex;flex-direction:column;gap:3px;background:var(--surface)}
-.app-side .b{display:flex;align-items:center;gap:8px;font-weight:800;font-size:15px;padding:2px 6px 14px;letter-spacing:-.02em}
+.app-side .b{display:flex;align-items:center;gap:8px;font-weight:800;font-size:13.5px;white-space:nowrap;padding:2px 6px 14px;letter-spacing:-.02em}
 .app-side .b em{font-style:normal;color:var(--blue-2)}
 [data-theme="light"] .app-side .b em{color:var(--blue)}
 .app-side a{display:flex;align-items:center;gap:9px;padding:7px 9px;border-radius:8px;color:var(--ink-2);text-decoration:none;font-weight:600}

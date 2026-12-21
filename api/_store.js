@@ -184,7 +184,7 @@ export function readSession(req) {
 }
 
 // ---------- e-mail (Resend) ----------
-const FROM = () => process.env.RESEND_FROM || "metrikabr <onboarding@resend.dev>";
+const FROM = () => process.env.RESEND_FROM || "AI Paid Media <onboarding@resend.dev>";
 export async function sendEmail({ to, subject, html, text, key }) {
   if (!emailReady()) return { sent: false, error: "E-mail não configurado (falta RESEND_API_KEY na Vercel)." };
   let r;
@@ -209,15 +209,15 @@ const esc = s => String(s || "").replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<":
 export function inviteEmail(c, link, planName, u) {
   const first = String((u || c).name || "").split(" ")[0] || "Olá";
   const exp = new Date((u || c).invite.expiresAt).toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" });
-  const subject = `Seu acesso à metrikabr (${c.company})`;
-  const text = `${first}, você foi convidado(a) para acessar a metrikabr como ${c.company} (plano ${planName}).\n\nCrie sua senha e entre pelo link abaixo:\n${link}\n\nO link vale até ${exp}. Se você não esperava este convite, ignore este e-mail.`;
+  const subject = `Seu acesso à AI Paid Media (${c.company})`;
+  const text = `${first}, você foi convidado(a) para acessar a AI Paid Media como ${c.company} (plano ${planName}).\n\nCrie sua senha e entre pelo link abaixo:\n${link}\n\nO link vale até ${exp}. Se você não esperava este convite, ignore este e-mail.`;
   const html = `<!doctype html><html><body style="margin:0;background:#f4f5f7;font-family:Arial,Helvetica,sans-serif;color:#111827">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f4f5f7;padding:32px 12px"><tr><td align="center">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#ffffff;border:1px solid #e6e8ec;border-radius:14px">
-<tr><td style="padding:28px 28px 8px"><div style="font-size:18px;font-weight:700">metrika<span style="color:#1e6bff">br</span></div>
+<tr><td style="padding:28px 28px 8px"><div style="font-size:18px;font-weight:700">AI Paid Media <span style="font-size:12px;font-weight:600;color:#6b7280">powered by </span><span style="font-size:15px;font-weight:800;color:#0080FF">blip</span></div>
 <div style="font-size:12px;color:#6b7280">Copilot de Marketing</div></td></tr>
 <tr><td style="padding:12px 28px 4px"><h1 style="font-size:20px;line-height:1.3;margin:0 0 10px">${esc(first)}, seu acesso está pronto</h1>
-<p style="font-size:14px;line-height:1.6;color:#4b5563;margin:0 0 18px">Você foi convidado(a) para acessar a metrikabr como <b style="color:#111827">${esc(c.company)}</b>, no plano ${esc(planName)}. Crie sua senha para entrar no painel e conectar suas contas de anúncio.</p>
+<p style="font-size:14px;line-height:1.6;color:#4b5563;margin:0 0 18px">Você foi convidado(a) para acessar a AI Paid Media como <b style="color:#111827">${esc(c.company)}</b>, no plano ${esc(planName)}. Crie sua senha para entrar no painel e conectar suas contas de anúncio.</p>
 <a href="${esc(link)}" style="display:inline-block;background:#111827;color:#ffffff;text-decoration:none;font-weight:700;font-size:14px;padding:12px 20px;border-radius:10px">Aceitar convite e criar senha</a>
 <p style="font-size:12px;line-height:1.6;color:#6b7280;margin:18px 0 0">O link vale até ${esc(exp)}. Se o botão não funcionar, copie e cole este endereço no navegador:<br><span style="word-break:break-all;color:#1557e0">${esc(link)}</span></p></td></tr>
 <tr><td style="padding:18px 28px 26px"><p style="font-size:12px;color:#9aa3b1;margin:0">Se você não esperava este convite, ignore este e-mail.</p></td></tr>
@@ -227,12 +227,12 @@ export function inviteEmail(c, link, planName, u) {
 
 export function resetEmail(who, link) {
   const first = String(who.name || "").split(" ")[0] || "Olá";
-  const subject = "Crie uma nova senha na metrikabr";
-  const text = `${first}, recebemos um pedido para criar uma nova senha na metrikabr.\n\nCrie a nova senha pelo link abaixo:\n${link}\n\nO link vale por ${RESET_MINUTES} minutos e só pode ser usado uma vez. Se você não pediu isso, ignore este e-mail: sua senha atual continua valendo.`;
+  const subject = "Crie uma nova senha na AI Paid Media";
+  const text = `${first}, recebemos um pedido para criar uma nova senha na AI Paid Media.\n\nCrie a nova senha pelo link abaixo:\n${link}\n\nO link vale por ${RESET_MINUTES} minutos e só pode ser usado uma vez. Se você não pediu isso, ignore este e-mail: sua senha atual continua valendo.`;
   const html = `<!doctype html><html><body style="margin:0;background:#f4f5f7;font-family:Arial,Helvetica,sans-serif;color:#111827">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f4f5f7;padding:32px 12px"><tr><td align="center">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#ffffff;border:1px solid #e6e8ec;border-radius:14px">
-<tr><td style="padding:28px 28px 8px"><div style="font-size:18px;font-weight:700">metrika<span style="color:#1e6bff">br</span></div>
+<tr><td style="padding:28px 28px 8px"><div style="font-size:18px;font-weight:700">AI Paid Media <span style="font-size:12px;font-weight:600;color:#6b7280">powered by </span><span style="font-size:15px;font-weight:800;color:#0080FF">blip</span></div>
 <div style="font-size:12px;color:#6b7280">Copilot de Marketing</div></td></tr>
 <tr><td style="padding:12px 28px 4px"><h1 style="font-size:20px;line-height:1.3;margin:0 0 10px">${esc(first)}, vamos criar uma nova senha</h1>
 <p style="font-size:14px;line-height:1.6;color:#4b5563;margin:0 0 18px">Recebemos um pedido para criar uma nova senha para <b style="color:#111827">${esc(who.email)}</b>. Clique no botão abaixo para escolher a nova senha e entrar no painel.</p>
@@ -254,7 +254,7 @@ function brandEmail({ title, intro, rows, cta, link, foot }) {
   return `<!doctype html><html><body style="margin:0;background:#f4f5f7;font-family:Arial,Helvetica,sans-serif;color:#111827">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f4f5f7;padding:32px 12px"><tr><td align="center">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#ffffff;border:1px solid #e6e8ec;border-radius:14px">
-<tr><td style="padding:28px 28px 8px"><div style="font-size:18px;font-weight:700">metrika<span style="color:#1e6bff">br</span></div>
+<tr><td style="padding:28px 28px 8px"><div style="font-size:18px;font-weight:700">AI Paid Media <span style="font-size:12px;font-weight:600;color:#6b7280">powered by </span><span style="font-size:15px;font-weight:800;color:#0080FF">blip</span></div>
 <div style="font-size:12px;color:#6b7280">Copilot de Marketing</div></td></tr>
 <tr><td style="padding:12px 28px 4px"><h1 style="font-size:20px;line-height:1.3;margin:0 0 10px">${esc(title)}</h1>
 <p style="font-size:14px;line-height:1.6;color:#4b5563;margin:0 0 18px">${intro}</p>${table}
@@ -273,14 +273,14 @@ export function signupAlertEmail(c, planName, link) {
   if (flags.length) rows.push(["Atenção", flags.join(" · ")]);
   const subject = `${flags.length ? "⚠️ " : ""}Novo teste aguardando aprovação: ${c.company}`;
   const text = `Novo cadastro de teste grátis aguardando sua aprovação.\n\n${rows.map(([k, v]) => k + ": " + v).join("\n")}\n\nAprove ou recuse no console: ${link}\n\nEnquanto você não aprovar, a pessoa não consegue entrar.`;
-  const html = brandEmail({ title: "Novo teste aguardando aprovação", intro: `Alguém se cadastrou para testar a metrikabr. <b style="color:#111827">Enquanto você não aprovar, a pessoa não consegue entrar.</b>`, rows, cta: "Abrir no console", link, foot: "Você recebe este alerta porque o seu e-mail está em NOTIFY_EMAIL na Vercel." });
+  const html = brandEmail({ title: "Novo teste aguardando aprovação", intro: `Alguém se cadastrou para testar a AI Paid Media. <b style="color:#111827">Enquanto você não aprovar, a pessoa não consegue entrar.</b>`, rows, cta: "Abrir no console", link, foot: "Você recebe este alerta porque o seu e-mail está em NOTIFY_EMAIL na Vercel." });
   return { subject, html, text };
 }
 // para quem se cadastrou: recebemos o pedido
 export function signupReceivedEmail(c) {
   const first = String(c.name || "").split(" ")[0] || "Olá";
-  const subject = "Recebemos seu cadastro na metrikabr";
-  const text = `${first}, recebemos o cadastro de ${c.company} para o teste grátis da metrikabr.\n\nNossa equipe confere cada cadastro antes de liberar o acesso. Você recebe outro e-mail assim que a conta for liberada, normalmente no mesmo dia útil.\n\nSe você não fez este cadastro, ignore este e-mail.`;
+  const subject = "Recebemos seu cadastro na AI Paid Media";
+  const text = `${first}, recebemos o cadastro de ${c.company} para o teste grátis da AI Paid Media.\n\nNossa equipe confere cada cadastro antes de liberar o acesso. Você recebe outro e-mail assim que a conta for liberada, normalmente no mesmo dia útil.\n\nSe você não fez este cadastro, ignore este e-mail.`;
   const html = brandEmail({ title: `${first}, recebemos seu cadastro`, intro: `Nossa equipe confere cada cadastro antes de liberar o acesso de <b style="color:#111827">${esc(c.company)}</b>. Você recebe outro e-mail assim que a conta for liberada, normalmente no mesmo dia útil.`, foot: "Se você não fez este cadastro, ignore este e-mail." });
   return { subject, html, text };
 }
@@ -288,9 +288,9 @@ export function signupReceivedEmail(c) {
 export function approvedEmail(c, link, days) {
   const first = String(c.name || "").split(" ")[0] || "Olá";
   const end = new Date(c.trialEndsAt).toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" });
-  const subject = "Seu teste grátis da metrikabr foi liberado";
-  const text = `${first}, o acesso de ${c.company} à metrikabr foi liberado. Seu teste de ${days} dias vai até ${end}.\n\nEntre com o e-mail e a senha que você cadastrou:\n${link}`;
-  const html = brandEmail({ title: `${first}, seu acesso foi liberado`, intro: `O teste grátis de <b style="color:#111827">${esc(c.company)}</b> começou agora e vai até ${esc(end)}. Entre com o e-mail e a senha que você cadastrou e conecte suas contas de anúncio.`, cta: "Entrar na metrikabr", link, foot: `Você entra com ${esc(c.email)}. Esqueceu a senha? Use "Esqueci minha senha" na tela de login.` });
+  const subject = "Seu teste grátis da AI Paid Media foi liberado";
+  const text = `${first}, o acesso de ${c.company} à AI Paid Media foi liberado. Seu teste de ${days} dias vai até ${end}.\n\nEntre com o e-mail e a senha que você cadastrou:\n${link}`;
+  const html = brandEmail({ title: `${first}, seu acesso foi liberado`, intro: `O teste grátis de <b style="color:#111827">${esc(c.company)}</b> começou agora e vai até ${esc(end)}. Entre com o e-mail e a senha que você cadastrou e conecte suas contas de anúncio.`, cta: "Entrar na AI Paid Media", link, foot: `Você entra com ${esc(c.email)}. Esqueceu a senha? Use "Esqueci minha senha" na tela de login.` });
   return { subject, html, text };
 }
 
