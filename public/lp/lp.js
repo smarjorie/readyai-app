@@ -108,7 +108,7 @@
   const dlg = $("#signup"), form = $("#su-form");
   if (!dlg) return;
   const err = $("#su-err"), btn = $("#su-btn"), sub = $("#su-sub");
-  const setPlan = k => { form.plan.value = k; sub.textContent = `3 dias grátis do plano ${PLANS[k].name}. Sem cartão de crédito.`; };
+  const setPlan = k => { form.plan.value = k; sub.textContent = `15 dias grátis do plano ${PLANS[k].name}. Sem cartão de crédito.`; };
   form.addEventListener("change", e => { if (e.target.name === "plan") setPlan(e.target.value); });
   document.addEventListener("click", e => {
     const b = e.target.closest("[data-signup]"); if (!b) return;
@@ -147,7 +147,7 @@
         const box = document.createElement("div");
         box.className = "su-done";
         box.setAttribute("role", "status");
-        box.innerHTML = '<h2>Cadastro recebido</h2><p>Nossa equipe confere cada cadastro antes de liberar o acesso. Assim que a conta de <b></b> for liberada, avisamos em <b></b>. Normalmente liberamos no mesmo dia útil, e os 3 dias de teste começam a contar a partir daí.</p><button type="button" class="btn btn-blue">Entendi</button>';
+        box.innerHTML = '<h2>Cadastro recebido</h2><p>Nossa equipe confere cada cadastro antes de liberar o acesso. Assim que a conta de <b></b> for liberada, avisamos em <b></b>. Normalmente liberamos no mesmo dia útil, e os 15 dias de teste começam a contar a partir daí.</p><button type="button" class="btn btn-blue">Entendi</button>';
         const bs = box.querySelectorAll("b"); bs[0].textContent = d.company.trim(); bs[1].textContent = d.email.trim().toLowerCase();
         box.querySelector("button").addEventListener("click", () => dlg.close());
         form.hidden = true; form.after(box);
