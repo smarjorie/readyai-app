@@ -1,5 +1,5 @@
-<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Entrar · AI Paid Media powered by Blip</title><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="description" content="Entre na AI Paid Media para acompanhar Meta Ads e Google Ads num painel só, com o copilot de marketing.">
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Entrar · Blip Paid Manager</title><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Entre no Blip Paid Manager: gestão unificada e governada de Meta Ads e Google Ads, com o copilot de marketing.">
 <meta name="robots" content="noindex, follow">
 <link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/site.webmanifest"><meta name="theme-color" content="#1e6bff"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -85,14 +85,20 @@ select.input{padding-right:28px}
 .card-sub{font-size:12.5px;color:var(--muted);margin-top:2px}
 
 /* ---------- login ---------- */
-.login{min-height:100%;display:grid;grid-template-columns:1.1fr 1fr;background:var(--surface)}
-.login-side{background-color:var(--surface-2);background-image:radial-gradient(circle at 12% 8%,var(--accent-soft),transparent 46%),radial-gradient(var(--line-2) 1px,transparent 1.2px);background-size:100% 100%,20px 20px;color:var(--ink);padding-block:48px;padding-left:max(clamp(32px,6vw,112px),env(safe-area-inset-left,0px));padding-right:clamp(32px,6vw,112px);display:flex;flex-direction:column;position:relative;overflow:hidden;border-right:1px solid var(--line)}
+.login{min-height:100%;display:grid;grid-template-columns:minmax(420px,560px) minmax(0,1fr);position:relative;isolation:isolate;background:radial-gradient(1100px 700px at 75% 75%,#0a2a6b 0%,#041235 38%,#02050f 72%)}
+.login > .orbit{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+.login-side{background:transparent;color:#fff;padding-block:48px;padding-left:clamp(24px,4vw,64px);padding-right:clamp(32px,6vw,112px);display:flex;flex-direction:column;position:relative}
+.login-side .side-eyebrow{color:#8fbcff}
+.login-inner{position:relative;isolation:isolate}
+.login-inner::before{content:"";position:absolute;inset:-70px -90px;z-index:-1;background:radial-gradient(closest-side,rgba(2,5,15,.92),rgba(2,5,15,.7) 55%,transparent);pointer-events:none}
 .login-side h1{font-size:42px;line-height:1.06;font-weight:700;max-width:17ch;letter-spacing:-.025em}
-.login-side h1 em{font-style:normal;color:var(--accent)}
-.login-side .lead{color:var(--muted-2);max-width:48ch;font-size:15.5px;margin-top:14px}
+.login-side h1 em{font-style:normal;color:#5aa2ff}
+.login-side .lead b{color:#fff!important}
+.login-side .lead{color:rgba(255,255,255,.72);max-width:48ch;font-size:15.5px;margin-top:14px}
 .ch-chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
-.ch-chips > span{display:inline-flex;align-items:center;gap:7px;height:30px;padding:0 12px;border-radius:999px;background:var(--surface);border:1px solid var(--line);font-size:12.5px;font-weight:600;color:var(--muted-2)}
-.login-inner{width:100%;max-width:600px;margin:0 auto;flex:1;display:flex;flex-direction:column;gap:34px}
+.ch-chips > span{display:inline-flex;align-items:center;gap:7px;height:30px;padding:0 12px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);font-size:12.5px;font-weight:600;color:#fff;backdrop-filter:blur(6px)}
+.login-inner{width:100%;max-width:560px;margin:auto 0;flex:1;display:flex;flex-direction:column;justify-content:center;gap:22px}
+.login-side .stage{display:none}
 .stage{position:relative;max-width:600px;width:100%}
 .stage .card{box-shadow:var(--shadow)}
 .st-main{position:relative;z-index:1;width:88%;margin:34px auto 104px 4%;padding:18px 18px 26px;display:flex;flex-direction:column;gap:12px}
@@ -105,10 +111,14 @@ select.input{padding-right:28px}
 .st-report .chs span{white-space:nowrap;font-size:10.5px;font-weight:600;padding:2px 6px;border-radius:5px;background:var(--surface-2);border:1px solid var(--line);color:var(--muted-2)}
 .st-chat{right:0;bottom:0;width:290px;padding:12px 14px;display:flex;gap:10px;font-size:13px;line-height:1.45;animation:floaty 7s ease-in-out .6s infinite reverse}
 @keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
-.trust{display:flex;gap:8px 16px;flex-wrap:wrap;margin-top:auto;font-size:12.5px;color:var(--muted)}
+.trust{display:flex;gap:8px 16px;flex-wrap:wrap;margin-top:8px;font-size:12.5px;color:rgba(255,255,255,.62)}
 .trust span{display:inline-flex;align-items:center;gap:6px}
-.login-main{display:flex;align-items:center;justify-content:center;padding:40px max(16px,env(safe-area-inset-right,0px)) 40px max(16px,env(safe-area-inset-left,0px))}
-.login-box{width:100%;max-width:380px;display:flex;flex-direction:column;gap:18px}
+.login-main{order:-1;display:flex;align-items:center;justify-content:flex-end;padding:40px 0 40px max(clamp(16px,6vw,104px),env(safe-area-inset-left,0px))}
+.login-theme{position:absolute;top:16px;right:max(16px,env(safe-area-inset-right,0px));z-index:2}
+.login-theme .btn{color:#fff}
+.login-theme .btn:hover{background:rgba(255,255,255,.12);color:#fff}
+.card-brand{color:var(--ink);margin-bottom:6px}
+.login-box{width:100%;max-width:420px;display:flex;flex-direction:column;gap:18px;background:var(--surface);color:var(--ink);border-radius:18px;padding:32px;box-shadow:0 30px 80px -20px rgba(0,0,0,.65),0 0 0 1px rgba(255,255,255,.06)}
 .pass-wrap{position:relative}
 .pass-wrap .input{padding-right:44px}
 .pass-eye{position:absolute;top:50%;right:4px;transform:translateY(-50%);width:34px;height:34px;border-radius:8px;display:grid;place-items:center;color:var(--muted)}
@@ -120,7 +130,7 @@ select.input{padding-right:28px}
 .cred small{display:block;color:var(--muted);font-size:12px}
 .err{color:var(--bad);background:var(--bad-soft);padding:9px 12px;border-radius:10px;font-size:13px}
 @media (max-width:1180px){.stage{display:flex;flex-direction:column;gap:10px}.st-main{width:100%;margin:0}.st-float{position:static;width:auto;animation:none}}
-@media (max-width:860px){.login{grid-template-columns:1fr}.login-side{padding:28px max(16px,env(safe-area-inset-right,0px)) 28px max(16px,env(safe-area-inset-left,0px));border-right:0;border-bottom:1px solid var(--line)}.login-side h1{font-size:30px}.stage,.trust{display:none}}
+@media (max-width:860px){.login{grid-template-columns:1fr}.login-main{justify-content:center;padding:64px max(16px,env(safe-area-inset-right,0px)) 16px max(16px,env(safe-area-inset-left,0px))}.login-box{padding:24px}.login-side{padding:16px max(16px,env(safe-area-inset-right,0px)) 40px max(16px,env(safe-area-inset-left,0px))}.login-side h1{font-size:28px}.stage,.trust{display:none}}
 
 /* ---------- app shell ---------- */
 .shell{display:grid;grid-template-columns:232px minmax(0,1fr);height:100%}
@@ -129,6 +139,8 @@ select.input{padding-right:28px}
 .logo{width:30px;height:30px;border-radius:9px;background:var(--ink);color:var(--bg);display:grid;place-items:center;flex:none}
 .brand b{font-size:16px;font-weight:700;letter-spacing:-.02em}
 .brand small{display:block;font-size:11px;color:var(--muted);font-weight:500;margin-top:-2px}
+.brand-blip{padding:8px 8px 18px}
+.brand-blip .blip-lockup{color:var(--ink)}
 .nav{display:flex;flex-direction:column;gap:2px;flex:1;overflow-y:auto}
 .nav-item{display:flex;align-items:center;gap:10px;width:100%;padding:8px 10px;border-radius:9px;color:var(--muted-2);font-weight:550;font-weight:500;font-size:13.5px;text-align:left}
 .nav-item:hover{background:var(--surface-2);color:var(--ink)}
@@ -467,6 +479,8 @@ table.tbl{width:100%;border-collapse:collapse;font-size:13px}
 
 /* admin */
 .admin{min-height:100%;display:flex;flex-direction:column}
+.blip-bar{--surface:#121212;--surface-2:#262626;--line:#2c2c2c;--line-2:#3a3a3a;--ink:#ffffff;--muted:#a3a3a3;--muted-2:#d4d4d4;background:#121212!important;color:#fff;border-bottom-color:#121212!important}
+.blip-bar .bar-pill{display:inline-flex;align-items:center;height:30px;padding:0 12px;border-radius:9px;background:#2e2e2e;font-weight:700;font-size:13.5px}
 .admin-top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px max(16px,env(safe-area-inset-right,0px)) 12px max(16px,env(safe-area-inset-left,0px));background:var(--surface);border-bottom:1px solid var(--line);flex-wrap:wrap}
 .admin-body{padding:24px max(16px,env(safe-area-inset-right,0px)) 48px max(16px,env(safe-area-inset-left,0px));max-width:1240px;width:100%;margin:0 auto;display:flex;flex-direction:column;gap:18px}
 .tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);overflow-x:auto}
@@ -939,11 +953,12 @@ table.tbl{width:100%;border-collapse:collapse;font-size:13px}
 @media (max-width:640px){.m-alloc{grid-template-columns:44px minmax(0,1fr) 70px;gap:8px}}
 </style>
 
-<div id="root"><div class="boot">Carregando AI Paid Media…</div></div><noscript><p style="padding:24px;font-family:sans-serif">A AI Paid Media precisa do JavaScript ativado. <a href="/">Conheça a plataforma</a>.</p></noscript>
+<div id="root"><div class="boot">Carregando Paid Manager…</div></div><noscript><p style="padding:24px;font-family:sans-serif">O Paid Manager precisa do JavaScript ativado. <a href="/">Conheça a plataforma</a>.</p></noscript>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/htm@3.1.1/dist/htm.umd.js"></script>
+<script src="/lp/blip-orbit.js" defer></script>
 <script>
 "use strict";
 const { useState, useEffect, useRef, useMemo, Fragment } = React;
@@ -1130,10 +1145,10 @@ const SEED_CLIENTS = [
 ];
 
 /* ================= app desktop: só Meta Ads ================= */
-// O app desktop (Windows e Mac) se identifica no user agent com "AIPaidMediaDesktop/<versão>" (versões antigas usam outra marca, ainda aceita).
+// O app desktop (Windows e Mac) se identifica no user agent com "BlipPaidManagerDesktop/<versão>" (versões antigas usam outra marca, ainda aceita).
 // Nele a plataforma mostra só a Meta: Google Ads e TikTok Ads somem de dados, telas, textos e copilot.
 // No site, nada muda.
-const DESKTOP_APP = /\b(?:AIPaidMedia|metrikabr)Desktop\//.test((typeof navigator !== "undefined" && navigator.userAgent) || "");
+const DESKTOP_APP = /\b(?:AIPaidManager|metrikabr)Desktop\//.test((typeof navigator !== "undefined" && navigator.userAgent) || "");
 const CHANNELS = DESKTOP_APP ? ["meta"] : ["meta", "google", "tiktok"];
 // canais que entram só com conta conectada (sem dados de exemplo): ChatGPT Ads
 const LIVE_ONLY = DESKTOP_APP ? [] : ["chatgpt"];
@@ -1384,7 +1399,7 @@ function aiContext({ camps, screen, account, isAgency, rows, insights, budget, d
 }
 function aiSystem(data, screens, isAgency) {
   return [
-    "Você é o copilot de marketing da AI Paid Media, assistente de gestores de tráfego pago (" + CH_ADS + ").",
+    "Você é o copilot de marketing do Paid Manager, assistente de gestores de tráfego pago (" + CH_ADS + ").",
     "Responda sempre em português do Brasil, de forma direta e prática, como um analista sênior de mídia paga.",
     "Use SOMENTE os números em DADOS. Não invente métricas; se algo não estiver nos dados, diga que essa informação não está disponível.",
     chOn("google") ? "Campanhas com roas null (Google Ads) não informam receita: avalie essas pelo CPA e pelas conversões." : "Fale só da Meta Ads. Não sugira nem compare com Google Ads ou TikTok Ads.",
@@ -1526,7 +1541,7 @@ function AIConnectDrawer({ toast }) {
           <select id="ai-model" className="input" value=${model} onChange=${e => setModel(e.target.value)}>${options.map(id => html`<option key=${id} value=${id}>${id}</option>`)}</select>
           ${models ? html`<span className="card-sub">${models.length} modelos disponíveis na sua conta.</span>` : null}</div>
         ${err ? html`<div className=${"err"} role="alert">${err}</div>` : null}
-        <div className="ai-note"><${Icon} n="shield" s=${15} /><div>A chave fica salva só na sua conta${SERVER.mode === "server" ? ", no seu cadastro da AI Paid Media, e vale em qualquer computador" : ", neste navegador"}. Outras contas não usam essa chave. A cada pergunta ela passa pelo servidor da AI Paid Media direto para ${prov === "groq" ? "o" : "a"} ${P.vendor}, sem ser gravada. ${prov === "groq" ? "O uso conta no limite da sua conta do Groq (o plano gratuito tem limite de requisições por minuto e por dia)." : "O uso é cobrado na sua conta de API da " + P.vendor + ", separado de assinaturas como " + (prov === "anthropic" ? "Claude Pro" : "ChatGPT Plus") + "."}</div></div>
+        <div className="ai-note"><${Icon} n="shield" s=${15} /><div>A chave fica salva só na sua conta${SERVER.mode === "server" ? ", no seu cadastro do Paid Manager, e vale em qualquer computador" : ", neste navegador"}. Outras contas não usam essa chave. A cada pergunta ela passa pelo servidor do Paid Manager direto para ${prov === "groq" ? "o" : "a"} ${P.vendor}, sem ser gravada. ${prov === "groq" ? "O uso conta no limite da sua conta do Groq (o plano gratuito tem limite de requisições por minuto e por dia)." : "O uso é cobrado na sua conta de API da " + P.vendor + ", separado de assinaturas como " + (prov === "anthropic" ? "Claude Pro" : "ChatGPT Plus") + "."}</div></div>
       </div>
       <div className="drawer-foot">
         ${isCurrent ? html`<button type="button" className="btn btn-line" onClick=${() => { aiStore.disconnect(); aiStore.close(); toast && toast(P.name + " desconectado"); }}>Desconectar</button>` : html`<button type="button" className="btn btn-line" onClick=${close}>Cancelar</button>`}
@@ -1599,17 +1614,23 @@ function Gauge({ value }) {
 }
 
 /* ================= logo ================= */
-// Marca AI Paid Media powered by Blip: o balão da Blip como ícone e "powered by Blip" junto do nome.
+// Marca Blip Paid Manager: o balão da Blip como ícone (Logo) e o lockup "blip | Paid Manager" (BlipLockup).
 const BLIP_BUBBLE = "M230.1 460.2C229.4 458.8 229.0 448.6 229.0 429.6L229.0 401.0L217.8 401.0C202.7 401.0 181.6 399.4 164.5 396.9C77.9 384.5 27.5 344.1 9.0 272.5C3.0 249.1 1.6 235.9 1.6 201.0C1.6 175.9 1.9 167.1 3.3 157.5C10.2 111.1 23.9 81.0 49.9 54.9C80.5 24.3 119.8 8.8 184.0 1.8C199.6 0.1 257.7 0.1 274.5 1.9C350.9 9.6 399.4 33.8 428.5 78.9C437.8 93.2 446.3 114.2 450.9 134.0C457.6 162.3 459.6 203.7 456.0 236.6C446.6 320.9 403.1 390.1 333.6 431.3C304.3 448.6 269.3 460.2 241.9 461.7C231.8 462.3 231.2 462.2 230.1 460.2Z";
 const BLIP_LETTERS = "M1072.0 310.0L1072.0 135.0L1089.0 135.0L1105.9 135.0L1106.9 138.8C1107.5 140.8 1109.5 149.5 1111.5 158.0C1113.4 166.5 1115.3 174.1 1115.6 174.9C1115.9 175.9 1117.3 174.5 1119.7 170.9C1125.0 163.1 1136.6 152.1 1144.5 147.5C1163.8 136.2 1182.5 131.8 1211.0 131.7C1242.6 131.7 1264.7 139.5 1283.7 157.4C1311.8 183.9 1325.3 231.2 1320.0 284.1C1313.9 344.2 1285.9 380.0 1238.6 388.4C1219.4 391.9 1199.0 391.2 1180.8 386.6C1165.8 382.8 1150.3 373.9 1142.6 364.8L1139.0 360.5L1139.0 422.8L1139.0 485.0L1105.5 485.0L1072.0 485.0L1072.0 310.0ZM665.7 389.9C632.2 387.1 606.5 374.6 591.5 353.7C589.3 350.6 587.2 348.1 586.9 348.0C586.6 348.0 584.4 356.0 582.1 365.8C579.8 375.5 577.6 384.3 577.4 385.2C576.9 386.8 575.2 387.0 559.9 387.0L543.0 387.0L543.0 213.5L543.0 40.0L576.5 40.0L610.0 40.0L610.0 100.8L610.0 161.5L613.8 157.5C628.2 142.0 646.0 134.4 673.3 132.0C713.7 128.5 747.9 142.1 767.5 169.5C788.3 198.5 796.8 248.5 788.9 295.0C784.2 322.9 774.4 344.1 758.5 360.9C742.1 378.2 722.6 387.3 696.1 389.9C684.7 391.1 680.2 391.1 665.7 389.9ZM835.0 213.5L835.0 40.0L868.5 40.0L902.0 40.0L902.0 213.5L902.0 387.0L868.5 387.0L835.0 387.0L835.0 213.5ZM954.0 261.0L954.0 135.0L988.0 135.0L1022.0 135.0L1022.0 261.0L1022.0 387.0L988.0 387.0L954.0 387.0L954.0 261.0ZM683.9 332.4C710.5 325.5 723.0 302.8 723.0 261.0C723.0 211.3 704.5 188.1 664.7 188.0C636.2 188.0 619.7 199.1 613.1 222.8C608.5 239.6 607.9 274.3 611.9 293.8C617.1 318.8 629.5 330.5 654.4 334.0C662.1 335.1 676.5 334.3 683.9 332.4ZM1216.1 331.1C1230.1 326.7 1241.1 316.4 1246.0 303.2C1250.7 290.8 1251.5 284.8 1251.4 261.0C1251.4 240.1 1251.2 237.8 1248.8 228.9C1243.7 210.2 1235.4 198.7 1222.6 192.6C1213.4 188.2 1205.8 186.7 1193.5 186.7C1164.5 186.9 1148.3 199.0 1142.0 225.3C1137.4 244.4 1137.3 280.3 1141.9 298.2C1146.9 317.5 1157.6 328.3 1176.1 332.5C1185.6 334.7 1207.4 333.9 1216.1 331.1ZM969.3 98.5C954.4 94.5 946.9 85.8 945.0 70.5C943.3 56.8 946.3 43.5 952.6 36.7C960.1 28.6 969.8 25.6 988.0 25.7C1013.3 25.9 1025.5 33.9 1029.0 52.7C1030.4 59.7 1029.9 71.9 1028.0 78.2C1025.1 88.2 1015.2 96.5 1003.3 98.9C995.5 100.4 975.7 100.2 969.3 98.5Z";
 function Logo({ s = 30 }) {
   return html`<svg width=${s} height=${s} viewBox="-2 -2 462 466" aria-hidden="true" style=${{ flex: "none", display: "block" }}><path fill="#0080FF" d=${BLIP_BUBBLE} /></svg>`;
 }
-function BlipWord({ h = 12 }) {
-  return html`<svg height=${h} viewBox="540 20 784 466" role="img" aria-label="Blip" style=${{ display: "inline-block", width: "auto", verticalAlign: "-1px" }}><path fill="currentColor" fillRule="evenodd" d=${BLIP_LETTERS} /></svg>`;
+function BlipLogo({ h = 22 }) {
+  return html`<svg height=${h} viewBox="0 0 1321 485" role="img" aria-label="Blip" style=${{ display: "block", width: "auto", flex: "none" }}><path fill="#0080FF" d=${BLIP_BUBBLE} /><path fill="currentColor" fillRule="evenodd" d=${BLIP_LETTERS} /></svg>`;
 }
-function Wordmark({ by = true }) {
-  return html`<span style=${{ display: "inline-flex", alignItems: "baseline", gap: 6, whiteSpace: "nowrap" }}><b style=${{ letterSpacing: "-.02em" }}>AI Paid Media</b>${by ? html`<span style=${{ display: "inline-flex", alignItems: "center", gap: 4, fontSize: 11, fontWeight: 600, color: "var(--muted)" }}>powered by <${BlipWord} h=${11} /></span>` : null}</span>`;
+// Blip como marca-mãe: logo da Blip, divisória e o nome do produto (mesma arquitetura da barra da Blip).
+function BlipLockup({ h = 22, size = 16 }) {
+  return html`<span className="blip-lockup" style=${{ display: "inline-flex", alignItems: "center", gap: Math.round(h * .45), whiteSpace: "nowrap" }}><${BlipLogo} h=${h} /><span aria-hidden="true" style=${{ width: 1, height: Math.round(h * .95), background: "currentColor", opacity: .25 }}></span><b style=${{ fontSize: size, fontWeight: 800, letterSpacing: "-.02em" }}>Paid Manager</b></span>`;
+}
+function Orbit() {
+  const ref = useRef(null);
+  useEffect(() => { let t = 0; const go = () => { if (window.BlipOrbit) window.BlipOrbit.mount(ref.current); else if (t++ < 40) setTimeout(go, 100); }; go(); }, []);
+  return html`<canvas ref=${ref} className="orbit" data-density=".75" aria-hidden="true"></canvas>`;
 }
 
 /* ================= tema ================= */
@@ -3029,7 +3050,7 @@ function Portfolio({ chat, openClient, toast, agency, rows, user }) {
       rows.length + (rows.length === 1 ? " cliente · " : " clientes · ") + (open.length === 0 ? "nada pendente hoje" : open.length + (open.length === 1 ? " pendência hoje" : " pendências hoje")),
       ...lines,
       ...(open.length ? ["", "*Primeiro a resolver*", ...open.slice(0, 3).map((i, k) => (k + 1) + ". " + i.client + " · " + i.text)] : []),
-      "", "Enviado pela AI Paid Media"].join("\n");
+      "", "Enviado pelo Paid Manager"].join("\n");
   };
   return html`<div className="stack pf">
     <${PageHead} title=${hi ? hi + ", esta é a sua carteira de clientes" : "Carteira de clientes"} sub=${(isReal ? rows.length + (rows.length === 1 ? " conta de anúncio" : " contas de anúncio") + (rows.every(r => r.ch === rows[0].ch) && rows[0] && CH[rows[0].ch] ? " do " + CH[rows[0].ch].label.replace(" Ads", "") : "") + " da " + agency + ", cada uma como um cliente. " : rows.length + " clientes e " + nAcc + " contas de anúncio da " + agency + ". ") + todayLine}
@@ -3118,7 +3139,7 @@ function Report({ camps, toast, user, account, agency, demo = true, insights = [
     ...(secs.top && top.length ? ["", "*3 campanhas com maior investimento*", ...top.map((c, i) => (i + 1) + ". " + c.name + " · " + brl(c.spend))] : []),
     ...(secs.insights ? ["", "*Copilot:* " + insightLine] : []),
     ...(note.trim() ? ["", "_" + note.trim() + "_"] : []),
-    "", "Enviado pela AI Paid Media"].join("\n");
+    "", "Enviado pelo Paid Manager"].join("\n");
   const others = CHN.filter(([k]) => k !== "whatsapp" && chs[k]).map(([, l]) => l);
   const sendNotice = [freq !== "now" ? "O envio automático " + FREQ_TXT[freq] + " entra quando a API do WhatsApp estiver conectada. Por enquanto, mande o relatório de hoje por aqui." : null,
     others.length ? (others.length > 1 ? others.slice(0, -1).join(", ") + " e " + others[others.length - 1] + " seguem simulados." : others[0] + " segue simulado.") : null].filter(Boolean).join(" ") || null;
@@ -3609,7 +3630,7 @@ function MetaConnectDrawer({ client, onUpdate, onClose, toast, agency }) {
           </li>
         </ol>
         ${err ? html`<div className="err" role="alert">${err}</div>` : null}
-        <div className="ai-note"><${Icon} n="shield" s=${15} /><div>O token fica salvo ${SERVER.mode === "server" ? "no cadastro de " + client.company + ", no banco da AI Paid Media," : "neste navegador, no cadastro de " + client.company + ","} e só é usado para ler campanhas. Pausar ou alterar orçamento pelo painel continua sendo simulação.</div></div>
+        <div className="ai-note"><${Icon} n="shield" s=${15} /><div>O token fica salvo ${SERVER.mode === "server" ? "no cadastro de " + client.company + ", no banco do Paid Manager," : "neste navegador, no cadastro de " + client.company + ","} e só é usado para ler campanhas. Pausar ou alterar orçamento pelo painel continua sendo simulação.</div></div>
       </div>
       <div className="drawer-foot">
         ${cur ? html`<button type="button" className="btn btn-line" onClick=${() => { const c = { ...(client.conn || {}) }; delete c.meta; onUpdate({ conn: c }); toast("Meta Ads desconectado"); onClose(); }}>Desconectar</button>` : html`<button type="button" className="btn btn-line" onClick=${onClose}>Cancelar</button>`}
@@ -3678,7 +3699,7 @@ function GoogleConnectDrawer({ client, onUpdate, onClose, toast }) {
   return html`<${Fragment}><div className="drawer-bg" style=${{ zIndex: 60 }} onClick=${onClose}></div>
     <aside className="drawer" style=${{ zIndex: 61 }} role="dialog" aria-modal="true" aria-label="Conectar Google Ads">
       <div className="drawer-head"><div><div className="eyebrow">Integração · ${client.company}</div><h2 style=${{ fontSize: 20, fontWeight: 700 }}>Conectar Google Ads</h2>
-        <div className="card-sub">Leitura das campanhas pela API oficial do Google Ads. A AI Paid Media só lê os dados.</div></div>
+        <div className="card-sub">Leitura das campanhas pela API oficial do Google Ads. O Paid Manager só lê os dados.</div></div>
         <button type="button" className="btn btn-ghost btn-sm" onClick=${onClose} aria-label="Fechar"><${Icon} n="x" /></button></div>
       <div className="drawer-body">
         ${st && !st.ready ? html`<div className="notice warn"><${Icon} n="alert" s=${16} /><div><b>Conexão ainda não configurada</b><span>Faltam as credenciais do Google (GOOGLE_CLIENT_ID e GOOGLE_CLIENT_SECRET) na Vercel.</span></div></div>` : null}
@@ -3768,7 +3789,7 @@ function ChatGPTAdsConnectDrawer({ client, onUpdate, onClose, toast, agency }) {
           </li>
         </ol>
         ${err ? html`<div className="err" role="alert">${err}</div>` : null}
-        <div className="ai-note"><${Icon} n="shield" s=${15} /><div>A AI Paid Media só lê os dados da conta e não altera nada. Por isso, prefira uma chave com acesso somente leitura: uma chave completa também permitiria alterar campanhas. Ela fica salva ${SERVER.mode === "server" ? "no cadastro de " + client.company + ", no banco da AI Paid Media" : "neste navegador, no cadastro de " + client.company}. Se precisar, revogue a chave no Ads Manager a qualquer momento.</div></div>
+        <div className="ai-note"><${Icon} n="shield" s=${15} /><div>O Paid Manager só lê os dados da conta e não altera nada. Por isso, prefira uma chave com acesso somente leitura: uma chave completa também permitiria alterar campanhas. Ela fica salva ${SERVER.mode === "server" ? "no cadastro de " + client.company + ", no banco do Paid Manager" : "neste navegador, no cadastro de " + client.company}. Se precisar, revogue a chave no Ads Manager a qualquer momento.</div></div>
         <div className="ai-note"><${Icon} n="bulb" s=${15} /><div>As conversões e as vendas vêm do Pixel e da Conversions API da OpenAI. Campanhas sem vendas atribuídas ficam fora do ROAS e são avaliadas pelo CPA.</div></div>
       </div>
       <div className="drawer-foot">
@@ -4203,10 +4224,10 @@ function ClientApp({ client, onLogout, impersonating, onBackToConsole, onUpdate,
   const showDock = !isHome && allowed.has("copilot") && !noData && !noRows;
   return html`<div style=${{ display: "flex", flexDirection: "column", height: "100%" }}>
     ${impersonating ? html`<div className="imp-banner"><span>Você está vendo como ${client.name} (${client.company}) · plano ${PLANS[client.plan].name}</span><button onClick=${onBackToConsole}>Voltar ao console</button></div>` : null}
-    ${trial && !trial.over && !impersonating ? html`<div className="trial-banner"><${Icon} n="sparkles" s=${14} /><span><b>Teste grátis do plano ${PLANS[client.plan] ? PLANS[client.plan].name : ""}</b> · ${trial.left > 1 ? "faltam " + trial.left + " dias" : trial.left === 1 ? "falta 1 dia" : "termina hoje"} (até ${trial.day}). Tudo liberado, sem cartão.</span><a href=${"mailto:" + SALES_EMAIL + "?subject=" + encodeURIComponent("Quero continuar na AI Paid Media (" + client.company + ")")}>Falar com o comercial</a></div>` : null}
+    ${trial && !trial.over && !impersonating ? html`<div className="trial-banner"><${Icon} n="sparkles" s=${14} /><span><b>Teste grátis do plano ${PLANS[client.plan] ? PLANS[client.plan].name : ""}</b> · ${trial.left > 1 ? "faltam " + trial.left + " dias" : trial.left === 1 ? "falta 1 dia" : "termina hoje"} (até ${trial.day}). Tudo liberado, sem cartão.</span><a href=${"mailto:" + SALES_EMAIL + "?subject=" + encodeURIComponent("Quero continuar no Paid Manager (" + client.company + ")")}>Falar com o comercial</a></div>` : null}
     <div className="shell" style=${{ flex: 1, minHeight: 0 }}>
       <aside className=${"side" + (sideOpen ? " open" : "")} aria-label="Navegação">
-        <div className="brand"><${Logo} /><div><${Wordmark} by=${false} /><small style=${{ display: "flex", alignItems: "center", gap: 4, whiteSpace: "nowrap" }}>${isAgency ? client.company : html`powered by <${BlipWord} h=${10} />`}</small></div></div>
+        <div className="brand brand-blip"><div><${BlipLockup} h=${19} size=${15} />${isAgency ? html`<small style=${{ marginTop: 6 }}>${client.company}</small>` : null}</div></div>
         ${isAgency && !inClient ? html`<nav className="nav">
           <button className="nav-item on" onClick=${toPortfolio}><span className="ico-wrap"><${Icon} n="users" s=${16} /></span>Carteira de clientes</button>
           <div className="nav-label">Clientes</div>
@@ -4350,7 +4371,7 @@ function AdminConsole({ clients, api, onLogout, onImpersonate, adminName }) {
     catch (e) { toast(e.message); } finally { setBusy(false); }
   };
   return html`<div className="admin">
-    <header className="admin-top"><div className="brand" style=${{ padding: 0 }}><${Logo} /><div><b><${Wordmark} /> Console</b><small>Gestão de clientes e acessos</small></div></div>
+    <header className="admin-top blip-bar"><div className="brand" style=${{ padding: 0, gap: 12 }} title="Gestão de clientes e acessos"><${BlipLockup} h=${22} size=${16} /><span className="bar-pill">Console</span></div>
       <div style=${{ display: "flex", alignItems: "center", gap: 10 }}><span className="avatar">${(adminName || "A").split(" ").map(x => x[0]).slice(0, 2).join("")}</span><span className="hide-sm" style=${{ fontSize: 13, fontWeight: 600 }}>${adminName}</span><${ThemeToggle} /><button className="btn btn-line btn-sm" onClick=${onLogout}><${Icon} n="logout" s=${14} />Sair</button></div></header>
     <div className="admin-body">
       ${!api.server ? html`<div className="notice warn"><${Icon} n="alert" s=${16} /><div style=${{ flex: 1, minWidth: 220 }}><b>Modo local</b><span>Os clientes ficam só neste navegador e os convites não são enviados por e-mail. Para enviar convites e receber o aceite, conecte o banco (Upstash Redis) e o e-mail (Resend) na Vercel. O passo a passo está no README.</span></div></div>`
@@ -4604,9 +4625,9 @@ function LoginStage() {
 function LoginSide() {
   return html`<section className="login-side">
       <div className="login-inner">
-      <div className="brand" style=${{ padding: 0 }}><${Logo} s=${34} /><span style=${{ display: "flex", alignItems: "baseline", gap: 8, flexWrap: "wrap", fontSize: 17 }}><${Wordmark} /><span style=${{ color: "var(--line-2)" }}>|</span><span style=${{ fontWeight: 500, color: "var(--muted-2)" }}>Copilot de Marketing</span></span></div>
-      <div><h1>Seu copilot de marketing para <em>todas as campanhas</em>.</h1>
-        <p className="lead"><b style=${{ color: "var(--ink)", fontWeight: 600 }}>${dt("Sua gestão de mídia multicanal em uma única plataforma.", "Sua gestão de Meta Ads em uma única plataforma.")}</b> ${dt("Um agente acompanha todos os canais lado a lado,", "Um agente acompanha todas as campanhas,")} aponta o que fazer e só mexe nas contas quando você confirma.</p>
+      <div className="eyebrow side-eyebrow">Gestão de mídia paga</div>
+      <div><h1>Toda a sua mídia paga, <em>numa gestão só</em>.</h1>
+        <p className="lead"><b style=${{ color: "var(--ink)", fontWeight: 600 }}>Unificada e governada.</b> ${dt("Todos os canais na mesma régua,", "Todas as campanhas na mesma régua,")} metas por conta e nenhuma mudança sem a sua aprovação.</p>
         <div className="ch-chips">${CHANNELS.map(k => [CH[k].label, CH[k].color]).map(([l, c]) => html`<span key=${l}><span className="ch-dot" style=${{ background: c }}></span>${l}</span>`)}</div></div>
       <${LoginStage} />
       <div className="trust"><span><${Icon} n="shield" s=${14} />Mudanças só com sua confirmação</span><span><${Icon} n="lock" s=${14} />Acesso por senha</span><span><${Icon} n="clock" s=${14} />Insights diários</span></div>
@@ -4650,10 +4671,10 @@ function Login({ auth, showDemo, notice, onSignup }) {
     catch (x) { setErr(x.message); }
     setBusy(false);
   };
-  const side = html`<span style=${{ position: "absolute", top: 16, right: "max(16px, env(safe-area-inset-right, 0px))" }}><${ThemeToggle} withLabel /></span>`;
-  if (mode === "forgot") return html`<div className="login">
+  const side = html`<span className="login-theme"><${ThemeToggle} withLabel /></span>`;
+  if (mode === "forgot") return html`<div className="login"><${Orbit} />
     <${LoginSide} />
-    <section className="login-main" style=${{ position: "relative" }}>${side}<form className="login-box" onSubmit=${forgot}>
+    <section className="login-main">${side}<form className="login-box" onSubmit=${forgot}><div className="card-brand"><${BlipLockup} h=${26} size=${17} /></div>
       <div><h2>Esqueceu a senha?</h2><p style=${{ color: "var(--muted)", marginTop: 4 }}>Informe o e-mail da sua conta. Vamos enviar um link para você criar uma nova senha.</p></div>
       <div className="field"><label htmlFor="fg-e">E-mail</label><input id="fg-e" className="input" type="email" autoComplete="username" value=${fEmail} onInput=${e => setFEmail(e.target.value)} placeholder="voce@empresa.com.br" autoFocus /></div>
       ${err ? html`<div className="err" role="alert">${err}</div>` : null}
@@ -4661,26 +4682,26 @@ function Login({ auth, showDemo, notice, onSignup }) {
       <button type="button" className="btn btn-ghost" style=${{ height: 40 }} onClick=${toLogin}>Voltar para o login</button>
     </form></section>
   </div>`;
-  if (mode === "sent") return html`<div className="login">
+  if (mode === "sent") return html`<div className="login"><${Orbit} />
     <${LoginSide} />
-    <section className="login-main" style=${{ position: "relative" }}>${side}<div className="login-box">
+    <section className="login-main">${side}<div className="login-box"><div className="card-brand"><${BlipLockup} h=${26} size=${17} /></div>
       <div><h2>Confira seu e-mail</h2><p style=${{ color: "var(--muted)", marginTop: 4 }}>Se existir uma conta com <b style=${{ color: "var(--ink)" }}>${fEmail}</b>, enviamos um link para criar uma nova senha. Ele vale por 1 hora e só pode ser usado uma vez.</p></div>
       <div className="notice info" style=${{ padding: "10px 12px" }}><${Icon} n="mail" s=${15} /><span>Não chegou em alguns minutos? Confira a caixa de spam ou peça de novo.</span></div>
       <button className="btn btn-primary" style=${{ height: 42 }} onClick=${toLogin}>Voltar para o login</button>
       <button type="button" className="btn btn-ghost" style=${{ height: 40 }} onClick=${() => { setErr(""); setMode("forgot"); }}>Enviar de novo</button>
     </div></section>
   </div>`;
-  if (mode === "pending") return html`<div className="login">
+  if (mode === "pending") return html`<div className="login"><${Orbit} />
     <${LoginSide} />
-    <section className="login-main" style=${{ position: "relative" }}>${side}<div className="login-box">
+    <section className="login-main">${side}<div className="login-box"><div className="card-brand"><${BlipLockup} h=${26} size=${17} /></div>
       <div><h2>Cadastro recebido</h2><p style=${{ color: "var(--muted)", marginTop: 4 }}>Nossa equipe confere cada cadastro antes de liberar o acesso. Assim que a conta de <b style=${{ color: "var(--ink)" }}>${su.company}</b> for liberada, avisamos em <b style=${{ color: "var(--ink)" }}>${su.email}</b>.</p></div>
       <div className="notice info" style=${{ padding: "10px 12px" }}><${Icon} n="mail" s=${15} /><span>Normalmente liberamos no mesmo dia útil. O teste de ${TRIAL_DAYS_LABEL} começa a contar a partir da liberação.</span></div>
       <button className="btn btn-primary" style=${{ height: 42 }} onClick=${() => { setEmail(su.email); toLogin(); }}>Voltar para o login</button>
     </div></section>
   </div>`;
-  if (mode === "signup") return html`<div className="login">
+  if (mode === "signup") return html`<div className="login"><${Orbit} />
     <${LoginSide} />
-    <section className="login-main" style=${{ position: "relative" }}>${side}<form className="login-box" onSubmit=${signup} noValidate>
+    <section className="login-main">${side}<form className="login-box" onSubmit=${signup} noValidate><div className="card-brand"><${BlipLockup} h=${26} size=${17} /></div>
       <div><h2>Criar sua conta</h2><p style=${{ color: "var(--muted)", marginTop: 4 }}>3 dias grátis do plano ${PLANS[su.plan].name}. Sem cartão de crédito.</p></div>
       <div className="field"><label id="su-plan">Plano</label><div className="plan-pick" role="radiogroup" aria-labelledby="su-plan">${["starter", "pro", "scale"].map(k => html`<button key=${k} type="button" role="radio" aria-checked=${su.plan === k} className=${su.plan === k ? "on" : ""} onClick=${() => setSu(f => ({ ...f, plan: k }))}>${PLANS[k].name}<small className="num">${brl(PLANS[k].price)}/mês</small></button>`)}</div></div>
       <div className="field-row">
@@ -4705,9 +4726,9 @@ function Login({ auth, showDemo, notice, onSignup }) {
     try { await auth(email.trim().toLowerCase(), pass); } catch (x) { setErr(x.message); setBusy(false); }
   };
   const fill = (e, p) => { setEmail(e); setPass(p); setErr(""); };
-  return html`<div className="login">
+  return html`<div className="login"><${Orbit} />
     <${LoginSide} />
-    <section className="login-main" style=${{ position: "relative" }}><span style=${{ position: "absolute", top: 16, right: "max(16px, env(safe-area-inset-right, 0px))" }}><${ThemeToggle} withLabel /></span><form className="login-box" onSubmit=${submit}>
+    <section className="login-main"><span className="login-theme"><${ThemeToggle} withLabel /></span><form className="login-box" onSubmit=${submit}><div className="card-brand"><${BlipLockup} h=${26} size=${17} /></div>
       <div><h2>Entrar</h2><p style=${{ color: "var(--muted)", marginTop: 4 }}>${showDemo ? "Use o e-mail e a senha enviados pelo seu gestor de conta." : "Use o e-mail e a senha da sua conta."}</p></div>
       ${notice ? html`<div className="notice info" style=${{ padding: "10px 12px" }}><${Icon} n="check" s=${15} /><span>${notice}</span></div>` : null}
       <div className="field"><label htmlFor="lg-e">E-mail</label><input id="lg-e" className="input" type="email" autoComplete="username" value=${email} onInput=${e => setEmail(e.target.value)} placeholder="voce@empresa.com.br" /></div>
@@ -4729,7 +4750,7 @@ function PasswordReset({ token, onDone, onLeave }) {
   const [p1, setP1] = useState(""); const [p2, setP2] = useState(""); const [show, setShow] = useState(false);
   const [busy, setBusy] = useState(false); const [ferr, setFerr] = useState("");
   useEffect(() => {
-    if (SERVER.mode !== "server") { setErr("Este link precisa do servidor da AI Paid Media. Abra-o pelo endereço publicado do app."); return; }
+    if (SERVER.mode !== "server") { setErr("Este link precisa do servidor do Paid Manager. Abra-o pelo endereço publicado do app."); return; }
     srv("/api/auth", { action: "reset_info", token }).then(setInfo).catch(e => setErr(e.message));
   }, []);
   const submit = async e => {
@@ -4740,12 +4761,12 @@ function PasswordReset({ token, onDone, onLeave }) {
     try { const j = await srv("/api/auth", { action: "reset", token, password: p1 }); onDone(j); }
     catch (x) { setFerr(x.message); setBusy(false); }
   };
-  return html`<div className="login">
+  return html`<div className="login"><${Orbit} />
     <${LoginSide} />
-    <section className="login-main" style=${{ position: "relative" }}><span style=${{ position: "absolute", top: 16, right: "max(16px, env(safe-area-inset-right, 0px))" }}><${ThemeToggle} withLabel /></span>
-      ${err ? html`<div className="login-box"><div><h2>Link indisponível</h2></div><div className="err" role="alert">${err}</div><button className="btn btn-primary" style=${{ height: 42 }} onClick=${onLeave}>Ir para o login</button></div>`
-      : !info ? html`<div className="login-box"><div style=${{ display: "flex", alignItems: "center", gap: 10, color: "var(--muted)" }}><span className="spin" aria-hidden="true"></span>Abrindo o link…</div></div>`
-      : html`<form className="login-box" onSubmit=${submit}>
+    <section className="login-main"><span className="login-theme"><${ThemeToggle} withLabel /></span>
+      ${err ? html`<div className="login-box"><div className="card-brand"><${BlipLockup} h=${26} size=${17} /></div><div><h2>Link indisponível</h2></div><div className="err" role="alert">${err}</div><button className="btn btn-primary" style=${{ height: 42 }} onClick=${onLeave}>Ir para o login</button></div>`
+      : !info ? html`<div className="login-box"><div className="card-brand"><${BlipLockup} h=${26} size=${17} /></div><div style=${{ display: "flex", alignItems: "center", gap: 10, color: "var(--muted)" }}><span className="spin" aria-hidden="true"></span>Abrindo o link…</div></div>`
+      : html`<form className="login-box" onSubmit=${submit}><div className="card-brand"><${BlipLockup} h=${26} size=${17} /></div>
         <div><h2>Crie uma nova senha</h2><p style=${{ color: "var(--muted)", marginTop: 4 }}>A senha nova passa a valer na hora e você já entra no painel.</p></div>
         <div className="field"><label htmlFor="rs-e">E-mail de login</label><input id="rs-e" className="input" type="email" autoComplete="username" value=${info.email} readOnly /></div>
         <div className="field"><label htmlFor="rs-p1">Nova senha</label><div className="pass-wrap"><input id="rs-p1" className="input" type=${show ? "text" : "password"} autoComplete="new-password" value=${p1} onInput=${e => setP1(e.target.value)} placeholder="Pelo menos 8 caracteres" autoFocus />
@@ -4764,7 +4785,7 @@ function InviteAccept({ token, onAccepted, onLeave }) {
   const [p1, setP1] = useState(""); const [p2, setP2] = useState(""); const [show, setShow] = useState(false);
   const [busy, setBusy] = useState(false); const [ferr, setFerr] = useState("");
   useEffect(() => {
-    if (SERVER.mode !== "server") { setErr("Este link de convite precisa do servidor da AI Paid Media. Abra-o pelo endereço publicado do app."); return; }
+    if (SERVER.mode !== "server") { setErr("Este link de convite precisa do servidor do Paid Manager. Abra-o pelo endereço publicado do app."); return; }
     srv("/api/auth", { action: "invite_info", token }).then(setInfo).catch(e => setErr(e.message));
   }, []);
   const submit = async e => {
@@ -4776,13 +4797,13 @@ function InviteAccept({ token, onAccepted, onLeave }) {
     catch (x) { setFerr(x.message); setBusy(false); }
   };
   const first = info ? String(info.name || "").split(" ")[0] : "";
-  return html`<div className="login">
+  return html`<div className="login"><${Orbit} />
     <${LoginSide} />
-    <section className="login-main" style=${{ position: "relative" }}><span style=${{ position: "absolute", top: 16, right: "max(16px, env(safe-area-inset-right, 0px))" }}><${ThemeToggle} withLabel /></span>
-      ${err ? html`<div className="login-box"><div><div className="eyebrow">Convite</div><h2>Convite indisponível</h2></div><div className="err" role="alert">${err}</div><button className="btn btn-primary" style=${{ height: 42 }} onClick=${onLeave}>Ir para o login</button></div>`
-      : !info ? html`<div className="login-box"><div style=${{ display: "flex", alignItems: "center", gap: 10, color: "var(--muted)" }}><span className="spin" aria-hidden="true"></span>Abrindo seu convite…</div></div>`
-      : html`<form className="login-box" onSubmit=${submit}>
-        <div><div className="eyebrow">Convite · ${info.company}</div><h2>Crie sua senha</h2><p style=${{ color: "var(--muted)", marginTop: 4 }}>${first ? first + ", você" : "Você"} vai acessar a AI Paid Media como <b style=${{ color: "var(--ink)" }}>${info.company}</b>, no plano ${info.plan}.</p></div>
+    <section className="login-main"><span className="login-theme"><${ThemeToggle} withLabel /></span>
+      ${err ? html`<div className="login-box"><div className="card-brand"><${BlipLockup} h=${26} size=${17} /></div><div><div className="eyebrow">Convite</div><h2>Convite indisponível</h2></div><div className="err" role="alert">${err}</div><button className="btn btn-primary" style=${{ height: 42 }} onClick=${onLeave}>Ir para o login</button></div>`
+      : !info ? html`<div className="login-box"><div className="card-brand"><${BlipLockup} h=${26} size=${17} /></div><div style=${{ display: "flex", alignItems: "center", gap: 10, color: "var(--muted)" }}><span className="spin" aria-hidden="true"></span>Abrindo seu convite…</div></div>`
+      : html`<form className="login-box" onSubmit=${submit}><div className="card-brand"><${BlipLockup} h=${26} size=${17} /></div>
+        <div><div className="eyebrow">Convite · ${info.company}</div><h2>Crie sua senha</h2><p style=${{ color: "var(--muted)", marginTop: 4 }}>${first ? first + ", você" : "Você"} vai acessar o Paid Manager como <b style=${{ color: "var(--ink)" }}>${info.company}</b>, no plano ${info.plan}.</p></div>
         <div className="field"><label htmlFor="iv-e">E-mail de login</label><input id="iv-e" className="input" type="email" autoComplete="username" value=${info.email} readOnly /></div>
         <div className="field"><label htmlFor="iv-p1">Nova senha</label><div className="pass-wrap"><input id="iv-p1" className="input" type=${show ? "text" : "password"} autoComplete="new-password" value=${p1} onInput=${e => setP1(e.target.value)} placeholder="Pelo menos 8 caracteres" />
           <button type="button" className="pass-eye" onClick=${() => setShow(v => !v)} aria-label=${show ? "Ocultar senha" : "Mostrar senha"} aria-pressed=${show}><${Icon} n=${show ? "eyeOff" : "eye"} s=${17} /></button></div></div>
@@ -4809,7 +4830,7 @@ function App() {
       .finally(() => setReady(true));
   }, []);
   const clearInvite = () => { try { history.replaceState(null, "", location.pathname); } catch (e) {} setInvite(null); setResetTok(null); };
-  if (!ready) return html`<div className="boot">Carregando AI Paid Media…</div>`;
+  if (!ready) return html`<div className="boot">Carregando Paid Manager…</div>`;
   if (resetTok) return html`<${PasswordReset} token=${resetTok} onLeave=${clearInvite} onDone=${j => { store.set(SESSION_KEY, { token: j.token, role: "client", clientId: j.client.id }); setAccepted(j.client); clearInvite(); }} />`;
   if (invite) return html`<${InviteAccept} token=${invite} onLeave=${clearInvite} onAccepted=${j => { store.set(SESSION_KEY, { token: j.token, role: "client", clientId: j.client.id }); setAccepted(j.client); clearInvite(); }} />`;
   return SERVER.mode === "server" ? html`<${ServerApp} welcome=${accepted} />` : html`<${LocalApp} />`;
@@ -4865,7 +4886,7 @@ function ServerApp({ welcome }) {
     importLegacy: async list => { const j = await call("/api/clients", { action: "import", clients: list }); setClients(j.clients); return j; },
   };
   const logout = () => { setSess(null); setClients([]); setAdmin(null); };
-  if (phase === "loading") return html`<div className="boot">Carregando AI Paid Media…</div>`;
+  if (phase === "loading") return html`<div className="boot">Carregando Paid Manager…</div>`;
   if (!sess) return html`<${Login} auth=${auth} showDemo=${false} notice=${notice} onSignup=${DESKTOP_APP ? null : signup} />`;
   const asGone = sess.as && !clients.some(c => c.id === sess.as); // cliente excluído enquanto estava aberto
   if (sess.role === "admin" && (!sess.as || asGone)) return html`<${AdminConsole} clients=${clients} api=${api} adminName=${admin ? admin.name : "Gestora"} onLogout=${logout} onImpersonate=${(id, to) => setSess({ ...sess, as: id, to })} />`;

@@ -1,4 +1,4 @@
-/* AI Paid Media · landing pages (gestores em / e agências em /agencias)
+/* Paid Manager · landing pages (gestores em / e agências em /agencias)
    Dois visuais com a mesma estrutura: data-theme="dark" (escuro e tech) e data-theme="light" (claro e vibrante). */
 
 :root,[data-theme="dark"]{
@@ -7,7 +7,7 @@
   --blue:#3b7bff; --blue-2:#79a2ff; --blue-soft:rgba(59,123,255,.16); --on-blue:#ffffff;
   --good:#34d399; --good-soft:rgba(52,211,153,.14); --bad:#fb7185; --bad-soft:rgba(251,113,133,.14); --warn:#fbbf24; --warn-soft:rgba(251,191,36,.14);
   --meta:#5b8dff; --google:#f59e3b; --tiktok:#2dd4bf;
-  --hero-bg:radial-gradient(900px 520px at 78% 38%,rgba(59,123,255,.38),transparent 62%),radial-gradient(700px 400px at 10% 0%,rgba(59,123,255,.12),transparent 60%),#070d1f;
+  --hero-bg:radial-gradient(1100px 520px at 50% 92%,rgba(0,110,255,.34),transparent 66%),radial-gradient(700px 400px at 10% 0%,rgba(0,110,255,.10),transparent 60%),#02050f;
   --hero-ink:#ffffff; --hero-ink-2:#bcc6e3;
   --grid-line:rgba(148,170,230,.07);
   --win-shadow:0 0 0 1px rgba(148,170,230,.18),0 40px 120px -30px rgba(59,123,255,.55),0 30px 60px -30px rgba(0,0,0,.8);
@@ -67,21 +67,21 @@ button,input{font:inherit;color:inherit}
 .top.on-hero{color:var(--hero-ink)}
 .top.scrolled{background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:saturate(1.4) blur(12px);border-color:var(--line);color:var(--ink)}
 .brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:800;font-size:21px;letter-spacing:-.03em}
-.brand svg{flex:none}
-.brand .bm{display:flex;flex-direction:column;line-height:1.05}
-.brand .bm b{font-weight:800;font-size:19px;letter-spacing:-.025em;white-space:nowrap}
-.brand .bm small{display:flex;align-items:center;gap:5px;font-size:12px;font-weight:600;letter-spacing:0;opacity:.72;margin-top:3px}
-.brand .blip-word{width:auto;display:block;margin-top:1px}
+.brand .blip-logo{flex:none;display:block;width:auto;margin-top:2px}
+.brand .bm-div{width:1px;height:24px;background:currentColor;opacity:.28;flex:none}
+.brand .bm-name{font-weight:800;font-size:19px;letter-spacing:-.025em;white-space:nowrap}
 [data-theme="light"] .top.on-hero .brand .bubble{fill:#fff}
-.top nav{display:flex;gap:26px;margin-right:auto}
-.top nav a{text-decoration:none;font-weight:600;font-size:15px;opacity:.82}
-.top nav a:hover,.top nav a[aria-current]{opacity:1}
-.top nav a[aria-current]{text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:2px}
+.top nav{display:flex;gap:4px;margin-right:auto}
+.top nav a{text-decoration:none;font-weight:600;font-size:15px;padding:8px 14px;border-radius:10px;opacity:.86;transition:background .15s,opacity .15s}
+.top nav a:hover{opacity:1;background:color-mix(in srgb,currentColor 9%,transparent)}
+.top nav a[aria-current]{opacity:1;background:color-mix(in srgb,currentColor 15%,transparent)}
 .top .login{text-decoration:none;font-weight:700;font-size:15px}
 
 /* hero */
 .hero{position:relative;background:var(--hero-bg);color:var(--hero-ink);margin-top:-72px;padding:calc(72px + clamp(40px,6vw,80px)) 0 0;overflow:hidden;isolation:isolate}
 .hero::before{content:"";position:absolute;inset:0;z-index:-1;background-image:linear-gradient(var(--grid-line) 1px,transparent 1px),linear-gradient(90deg,var(--grid-line) 1px,transparent 1px);background-size:56px 56px;mask-image:linear-gradient(180deg,#000 30%,transparent 92%)}
+.hero .orbit{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+.hero:has(.orbit)::before{opacity:.35}
 .hero-copy{max-width:860px;margin:0 auto;text-align:center}
 .pill{display:inline-flex;align-items:center;gap:8px;padding:6px 14px 6px 8px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);font-size:14px;font-weight:600;margin-bottom:22px}
 .pill b{white-space:nowrap;background:var(--good);color:#04241a;border-radius:999px;padding:2px 9px;font-size:12px}

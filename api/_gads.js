@@ -44,7 +44,7 @@ export async function authUrl(req, cid) {
 export async function finishAuth(req, code, state) {
   if (!/^[A-Za-z0-9_-]{20,64}$/.test(String(state || ""))) throw new HttpError(400, "Link de autorização inválido.");
   const raw = await cmd("GET", K.state(state));
-  if (!raw) throw new HttpError(400, "Esta autorização expirou. Volte para a AI Paid Media e clique em Autorizar no Google de novo.");
+  if (!raw) throw new HttpError(400, "Esta autorização expirou. Volte para o Paid Manager e clique em Autorizar no Google de novo.");
   await cmd("DEL", K.state(state));
   const { cid } = JSON.parse(raw);
   const j = await tokenCall({ code, grant_type: "authorization_code", redirect_uri: redirectUri(req) });
@@ -112,7 +112,7 @@ function adsError(status, j) {
   const msg = (err && err.message) || "";
   if (status === 401) return new HttpError(401, "A autorização do Google Ads expirou. Clique em Autorizar no Google de novo.", "needs_auth");
   if (/NOT_APPROVED|only approved for use with test accounts|TEST_ACCOUNT|test accounts only|access level/i.test(details + msg))
-    return new HttpError(403, "O projeto do Google Cloud da AI Paid Media ainda só tem acesso de teste à API do Google Ads. Peça o acesso Explorer em Google Ads API → Níveis de acesso, no Google Cloud.", "test_access");
+    return new HttpError(403, "O projeto do Google Cloud do Paid Manager ainda só tem acesso de teste à API do Google Ads. Peça o acesso Explorer em Google Ads API → Níveis de acesso, no Google Cloud.", "test_access");
   if (/CUSTOMER_NOT_ENABLED/i.test(details))
     return new HttpError(403, "Essa conta do Google Ads ainda não está ativa: o cadastro não foi concluído (sem faturamento ou sem a primeira campanha), ou ela foi cancelada. Conclua a configuração em ads.google.com ou escolha outra conta.", "not_enabled");
   if (/NOT_ADS_USER/i.test(details))
