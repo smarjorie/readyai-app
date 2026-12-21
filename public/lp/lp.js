@@ -1,4 +1,4 @@
-// AI Paid Media · comportamento das landing pages (gestores e agências)
+// AI Paid Manager · comportamento das landing pages (gestores e agências)
 (() => {
   const $ = (s, el = document) => el.querySelector(s);
   const $$ = (s, el = document) => [...el.querySelectorAll(s)];
@@ -73,7 +73,7 @@
     gap: v => {
       const gap = Math.max(0, v.meta - v.roas) * v.spend * 30;
       return { big: brl(gap), text: v.roas >= v.meta
-        ? "Essa campanha já está na meta. A AI Paid Media avisa quando ela sair dela."
+        ? "Essa campanha já está na meta. A AI Paid Manager avisa quando ela sair dela."
         : `Com ${brl(v.spend)}/dia e ROAS de ${v.roas.toFixed(1).replace(".", ",")}x, a campanha devolve ${brl(v.roas * v.spend * 30)} por mês. Na sua meta de ${v.meta.toFixed(1).replace(".", ",")}x, seriam ${brl(v.meta * v.spend * 30)}.` };
     },
     // agência: custo mensal da equipe montando relatório na mão

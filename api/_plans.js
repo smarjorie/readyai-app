@@ -12,7 +12,7 @@ export const MODULES = ["copilot", "overview", "analytics", "campaigns", "creati
 export const TRIAL_DAYS = Number(process.env.TRIAL_DAYS) > 0 ? Number(process.env.TRIAL_DAYS) : 3;
 export const SALES_EMAIL = () => process.env.SALES_EMAIL || "comercial@metrikabr.com";
 export const trialEnded = c => !!(c && c.trialEndsAt && Date.parse(c.trialEndsAt) <= Date.now());
-export const trialEndedMsg = () => `Seu teste grátis de ${TRIAL_DAYS} dias terminou. Fale com ${SALES_EMAIL()} para continuar usando a AI Paid Media.`;
+export const trialEndedMsg = () => `Seu teste grátis de ${TRIAL_DAYS} dias terminou. Fale com ${SALES_EMAIL()} para continuar usando a AI Paid Manager.`;
 
 // cadastro pela LP fica aguardando a gestora aprovar no console (status "pendente")
 export const pendingMsg = () => "Seu cadastro está em análise. Você recebe um e-mail assim que o acesso for liberado, normalmente no mesmo dia útil.";

@@ -1,6 +1,6 @@
 {
-  "name": "AI Paid Media powered by Blip",
-  "short_name": "AI Paid Media",
+  "name": "AI Paid Manager powered by Blip",
+  "short_name": "Paid Manager",
   "description": "Meta Ads e Google Ads num painel só, com um copilot de IA que diz o que fazer primeiro.",
   "lang": "pt-BR",
   "start_url": "/app/",
