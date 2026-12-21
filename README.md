@@ -1,4 +1,4 @@
-# metrikabr · Copilot de Marketing
+# AI Paid Media powered by Blip · Copilot de Marketing
 
 > Antigo ReadyAI. Identificadores internos (prefixo do banco `readyai-app:`, chaves do navegador `readyai_*`, slug padrão `readyai-<empresa>`) foram mantidos de propósito para não perder dados nem sessões.
 
@@ -44,7 +44,7 @@ Com o banco configurado, os clientes ficam no servidor. Cada pessoa entra do pr�
 2. **E-mail:** crie uma conta no [Resend](https://resend.com) e gere uma API key. Na Vercel, crie `RESEND_API_KEY`.
 3. **Remetente:**
    - Sem domínio verificado, o Resend usa `onboarding@resend.dev`, que **só entrega para o e-mail da sua própria conta do Resend**. Serve para testar com você mesma.
-   - Para enviar a clientes, verifique um domínio no Resend (registros DNS) e crie `RESEND_FROM`, por exemplo `metrikabr <convites@seudominio.com.br>`.
+   - Para enviar a clientes, verifique um domínio no Resend (registros DNS) e crie `RESEND_FROM`, por exemplo `AI Paid Media <convites@seudominio.com.br>`.
 4. Faça um **Redeploy** depois de criar as variáveis.
 
 | Variável | Obrigatória | Para quê |
@@ -93,7 +93,7 @@ O painel, a carteira da agência e o copilot funcionam igual nos dois caminhos. 
 
 O app fala direto com a API do Google Ads (REST, versão em `GOOGLE_ADS_API_VERSION`, padrão `v26`), com o login do Google feito pelo próprio app. A autorização de cada cliente (refresh token) fica só no banco, na chave `gads:<id do cliente>`, e nunca vai para o navegador. *Desconectar* apaga do banco e revoga no Google.
 
-**Configurar no Google Cloud** (projeto `metrikabr`):
+**Configurar no Google Cloud** (projeto do app):
 1. Ative a **Google Ads API** e peça o acesso **Explorer** em *Google Ads API → Níveis de acesso*. Sem ele, a API só funciona com contas de teste. Desde setembro de 2026 não é preciso developer token nem conta MCC.
 2. Em *Google Auth Platform*: Branding com os links de `/privacidade` e `/termos`, público **Externo**, escopo `https://www.googleapis.com/auth/adwords`.
 3. Crie um cliente OAuth **Aplicativo da Web** com o redirecionamento `https://www.metrikabr.com/api/google-callback` (e `http://localhost:3000/api/google-callback` para testes).
@@ -131,14 +131,14 @@ Use um token de usuário do sistema do Business Manager da agência, com acesso 
 
 ## App desktop (Windows e Mac): só Meta Ads
 
-O app desktop abre `https://www.metrikabr.com/app` e se identifica com `metrikabrDesktop/<versão>` no user agent. Quando a página detecta essa marca (`DESKTOP_APP` em `public/app/index.html`), ela mostra só a Meta:
+O app desktop abre `https://www.metrikabr.com/app` e se identifica com `AIPaidMediaDesktop/<versão>` no user agent. Quando a página detecta essa marca (`DESKTOP_APP` em `public/app/index.html`), ela mostra só a Meta:
 
 - Dados de exemplo, criativos, insights e carteira da agência ficam só com campanhas e contas da Meta.
 - Em Integrações, Google Ads e TikTok Ads aparecem como "Em breve", sem botão de conectar. Uma conexão do Google Ads já salva é ignorada no app. "Outras fontes" (Google Analytics 4 e WhatsApp Business) não aparece.
 - Textos, sugestões e o prompt do copilot falam só de Meta Ads. O planejamento de mídia não oferece Google nem TikTok.
 - A tela de login não oferece cadastro: contas novas são criadas no site.
 
-No navegador, nada muda. Para ver o modo desktop no navegador, troque o user agent no DevTools para algo terminado em `metrikabrDesktop/1.0.1`.
+No navegador, nada muda. Para ver o modo desktop no navegador, troque o user agent no DevTools para algo terminado em `AIPaidMediaDesktop/1.0.1`.
 
 ## Criar conta pelo app
 
