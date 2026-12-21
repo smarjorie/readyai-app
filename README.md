@@ -190,7 +190,7 @@ O acesso da gestora não fica documentado aqui. Em produção, defina `ADMIN_EMA
 |---|---|---|
 | Cliente plano Pro | camila@lojaaurora.com.br | demo123 |
 | Cliente plano Starter | marina@studiovitta.com.br | demo123 |
-| Agência (plano Scale) | rafael@nortex.com.br | demo123 |
+| Agência (plano Scale) | media@nortex.com.br | demo123 |
 
 Com o banco ativo, só a gestora entra de cara (com a mesma senha, ou a de `ADMIN_PASSWORD`). Os clientes de demonstração entram depois de importados.
 

@@ -1139,7 +1139,7 @@ async function sha256(t) { const b = await crypto.subtle.digest("SHA-256", new T
 const SEED_CLIENTS = [
   { id: "cl1", name: "Camila Rocha", company: "Loja Aurora", email: "camila@lojaaurora.com.br", password: "demo123", plan: "pro", modules: [...PLANS.pro.modules], status: "ativo", since: "2026-07-02", lastAccess: "hoje, 08:41", accounts: 3 },
   { id: "cl2", name: "Marina Alves", company: "Studio Vitta", email: "marina@studiovitta.com.br", password: "demo123", plan: "starter", modules: [...PLANS.starter.modules], status: "ativo", since: "2026-09-15", lastAccess: "ontem, 19:02", accounts: 1 },
-  { id: "cl3", name: "Rafael Lima", company: "Grupo Nortex", email: "rafael@nortex.com.br", password: "demo123", plan: "scale", modules: [...PLANS.scale.modules], status: "ativo", since: "2026-05-20", lastAccess: "hoje, 07:15", accounts: 9 },
+  { id: "cl3", name: "Gleizy Bonart", company: "Grupo Nortex", email: "media@nortex.com.br", password: "demo123", plan: "scale", modules: [...PLANS.scale.modules], status: "ativo", since: "2026-05-20", lastAccess: "hoje, 07:15", accounts: 9 },
   { id: "cl4", name: "Paulo Dias", company: "Café Serrano", email: "paulo@cafeserrano.com.br", password: "demo123", plan: "starter", modules: [...PLANS.starter.modules], status: "suspenso", since: "2026-06-11", lastAccess: "12 out", accounts: 1 },
   { id: "cl5", name: "Júlia Martins", company: "Bella Pet", email: "julia@bellapet.com.br", password: "demo123", plan: "pro", modules: [...PLANS.pro.modules, "skills"], status: "convite", since: "2026-10-16", lastAccess: "nunca", accounts: 2 },
 ];
@@ -3920,7 +3920,7 @@ function PortfolioBand({ pf, go, demo, accountsN, missing }) {
 
 /* ================= telas de exceção: contas sem dados ================= */
 // Só as contas de demonstração mostram dados de exemplo. As outras mostram o que falta para os números aparecerem.
-const DEMO_EMAILS = ["camila@lojaaurora.com.br", "marina@studiovitta.com.br", "rafael@nortex.com.br"];
+const DEMO_EMAILS = ["camila@lojaaurora.com.br", "marina@studiovitta.com.br", "media@nortex.com.br", "rafael@nortex.com.br"]; // rafael@: e-mail antigo do Grupo Nortex, mantido para cadastros que ainda usam
 const isDemoClient = c => !!c && (typeof c.demo === "boolean" ? c.demo : DEMO_EMAILS.includes(String(c.email || "").toLowerCase()));
 const DATA_SCREENS = ["overview", "analytics", "campaigns", "creatives", "report", "insights", "media"];
 const SCREEN_EMPTY = {
@@ -4738,7 +4738,7 @@ function Login({ auth, showDemo, notice, onSignup }) {
       <button className="btn btn-primary" style=${{ height: 42 }} type="submit" disabled=${busy}>${busy ? "Entrando…" : "Entrar"}</button>
       ${onSignup ? html`<p className="login-alt">Ainda não tem conta? <button type="button" className="link-btn" onClick=${toSignup}>Criar conta grátis</button></p>` : null}
       ${showDemo ? html`<div className="demo-creds"><div className="eyebrow">Acessos da demonstração</div>
-        ${[["camila@lojaaurora.com.br", "demo123", "Loja Aurora", "Plano Pro"], ["rafael@nortex.com.br", "demo123", "Grupo Nortex", "Plano Scale, com todos os módulos"], ["marina@studiovitta.com.br", "demo123", "Studio Vitta", "Plano Starter, com módulos bloqueados"]].map(([e, p, l, d]) => html`<button key=${e} type="button" className="cred" onClick=${() => fill(e, p)}><span><b style=${{ fontSize: 13 }}>${l}</b><small>${d}</small></span><span className="mono" style=${{ color: "var(--muted)" }}>${p}</span></button>`)}
+        ${[["camila@lojaaurora.com.br", "demo123", "Loja Aurora", "Plano Pro"], ["media@nortex.com.br", "demo123", "Grupo Nortex", "Plano Scale, com todos os módulos"], ["marina@studiovitta.com.br", "demo123", "Studio Vitta", "Plano Starter, com módulos bloqueados"]].map(([e, p, l, d]) => html`<button key=${e} type="button" className="cred" onClick=${() => fill(e, p)}><span><b style=${{ fontSize: 13 }}>${l}</b><small>${d}</small></span><span className="mono" style=${{ color: "var(--muted)" }}>${p}</span></button>`)}
       </div>` : null}
     </form></section>
   </div>`;
@@ -4817,7 +4817,7 @@ function InviteAccept({ token, onAccepted, onLeave }) {
 }
 
 /* ================= raiz ================= */
-const KEY = "readyai_demo_v3";
+const KEY = "readyai_demo_v4"; // v4: Grupo Nortex passou a ser de Gleizy Bonart (media@nortex.com.br)
 function App() {
   const [ready, setReady] = useState(false);
   const [invite, setInvite] = useState(() => { try { return new URLSearchParams(location.search).get("convite"); } catch (e) { return null; } });
