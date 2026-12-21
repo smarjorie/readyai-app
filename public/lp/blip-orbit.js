@@ -1,4 +1,4 @@
-/* AI Paid Manager powered by Blip · fundo de órbitas de partículas (mesma linguagem visual do login da Blip).
+/* Blip Paid Manager · fundo de órbitas de partículas (mesma linguagem visual do login da Blip).
    Uso: <canvas data-blip-orbit></canvas> dentro de um bloco com position:relative.
    Opções em data-*: data-tone="dark" (padrão, pontos azuis) ou "light" (pontos brancos, para fundo azul).
    Desenha uma vez e redesenha quando o tamanho muda; não anima, então não pesa na bateria. */

@@ -1,4 +1,4 @@
-# AI Paid Manager powered by Blip · Copilot de Marketing
+# Blip Paid Manager · Copilot de Marketing
 
 > Antigo ReadyAI. Identificadores internos (prefixo do banco `readyai-app:`, chaves do navegador `readyai_*`, slug padrão `readyai-<empresa>`) foram mantidos de propósito para não perder dados nem sessões.
 
@@ -44,7 +44,7 @@ Com o banco configurado, os clientes ficam no servidor. Cada pessoa entra do pr�
 2. **E-mail:** crie uma conta no [Resend](https://resend.com) e gere uma API key. Na Vercel, crie `RESEND_API_KEY`.
 3. **Remetente:**
    - Sem domínio verificado, o Resend usa `onboarding@resend.dev`, que **só entrega para o e-mail da sua própria conta do Resend**. Serve para testar com você mesma.
-   - Para enviar a clientes, verifique um domínio no Resend (registros DNS) e crie `RESEND_FROM`, por exemplo `AI Paid Manager <convites@seudominio.com.br>`.
+   - Para enviar a clientes, verifique um domínio no Resend (registros DNS) e crie `RESEND_FROM`, por exemplo `Paid Manager <convites@seudominio.com.br>`.
 4. Faça um **Redeploy** depois de criar as variáveis.
 
 | Variável | Obrigatória | Para quê |
@@ -131,14 +131,14 @@ Use um token de usuário do sistema do Business Manager da agência, com acesso 
 
 ## App desktop (Windows e Mac): só Meta Ads
 
-O app desktop abre `https://www.metrikabr.com/app` e se identifica com `AIPaidManagerDesktop/<versão>` no user agent. Quando a página detecta essa marca (`DESKTOP_APP` em `public/app/index.html`), ela mostra só a Meta:
+O app desktop abre `https://www.metrikabr.com/app` e se identifica com `BlipPaidManagerDesktop/<versão>` no user agent. Quando a página detecta essa marca (`DESKTOP_APP` em `public/app/index.html`), ela mostra só a Meta:
 
 - Dados de exemplo, criativos, insights e carteira da agência ficam só com campanhas e contas da Meta.
 - Em Integrações, Google Ads e TikTok Ads aparecem como "Em breve", sem botão de conectar. Uma conexão do Google Ads já salva é ignorada no app. "Outras fontes" (Google Analytics 4 e WhatsApp Business) não aparece.
 - Textos, sugestões e o prompt do copilot falam só de Meta Ads. O planejamento de mídia não oferece Google nem TikTok.
 - A tela de login não oferece cadastro: contas novas são criadas no site.
 
-No navegador, nada muda. Para ver o modo desktop no navegador, troque o user agent no DevTools para algo terminado em `AIPaidManagerDesktop/1.0.1`.
+No navegador, nada muda. Para ver o modo desktop no navegador, troque o user agent no DevTools para algo terminado em `BlipPaidManagerDesktop/1.0.1`.
 
 ## Criar conta pelo app
 

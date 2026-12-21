@@ -1,4 +1,4 @@
-/* AI Paid Manager · páginas de calculadoras (/calculadoras, /calculadora-roas, /calculadora-cpa, /calculadora-roi). Usa as variáveis de lp.css. */
+/* Paid Manager · páginas de calculadoras (/calculadoras, /calculadora-roas, /calculadora-cpa, /calculadora-roi). Usa as variáveis de lp.css. */
 .hero.calc-hero{padding-bottom:clamp(56px,7vw,96px)}
 .roas-calc{margin-top:clamp(36px,5vw,56px);text-align:left;color:var(--ink)}
 .roas-calc .f input{width:100%}
