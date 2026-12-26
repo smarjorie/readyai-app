@@ -392,24 +392,34 @@ table.tbl{width:100%;border-collapse:collapse;font-size:13px}
 .acc-item{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:13px;white-space:normal}
 .pend{display:inline-flex;gap:4px;flex-wrap:wrap}
 .pend .pill{height:22px;padding:0 7px}
-.ops{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.ops{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;padding:0;overflow:hidden}
 /* colunas pelo espaço da carteira, não da janela: com o copilot aberto sobram ~360px a menos */
 .pf{container:pf/inline-size}
-@container pf (max-width:1060px){.ops{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@container pf (max-width:560px){.ops{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
-.op{display:flex;flex-direction:column;gap:6px;text-align:left;padding:14px 14px 13px;border-radius:14px;background:var(--surface);border:1px solid var(--line);position:relative;overflow:hidden;transition:border-color .15s,box-shadow .15s}
-.op::before{content:"";position:absolute;left:0;top:0;right:0;height:3px;background:var(--sev)}
-.op:hover{border-color:var(--sev)}
-.op.on{border-color:var(--sev);box-shadow:0 0 0 2px color-mix(in srgb,var(--sev) 30%,transparent)}
-.op-top{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:600;color:var(--muted-2)}
-.op-ico{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;color:var(--sev);background:color-mix(in srgb,var(--sev) 12%,transparent)}
-.op-n{font-size:24px;font-weight:700;letter-spacing:-.02em;line-height:1.1}
+@container pf (max-width:1060px){.ops{grid-template-columns:repeat(3,minmax(0,1fr))}.op:nth-child(3n+1){border-left:0}.op:nth-child(n+4){border-top:1px solid var(--line)}}
+@container pf (max-width:560px){.ops{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.op:nth-child(n){border-left:1px solid var(--line);border-top:0}.op:nth-child(2n+1){border-left:0}.op:nth-child(n+3){border-top:1px solid var(--line)}}
+.op{display:flex;flex-direction:column;gap:4px;text-align:left;padding:16px 18px;background:transparent;border-left:1px solid var(--line);position:relative;transition:background .15s}
+.op:first-child{border-left:0}
+.op:hover{background:var(--surface-2)}
+.op.on{background:var(--surface-2);box-shadow:inset 0 -2px 0 var(--ink)}
+.op-top{font-size:12.5px;font-weight:600;color:var(--muted)}
+.op-n{font-size:26px;font-weight:700;letter-spacing:-.02em;line-height:1.15;color:var(--ink)}
+.op.hot .op-n{color:var(--bad)}
 .op-n small{font-size:12.5px;font-weight:500;color:var(--muted);letter-spacing:0;white-space:nowrap}
 .op-d{font-size:12px;color:var(--muted);line-height:1.35}
 .queue{padding:4px 0 6px;overflow:hidden}
 .queue-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:14px 18px 10px}
-.q-row{display:grid;grid-template-columns:22px 148px 150px minmax(0,1fr) auto;align-items:center;gap:12px;padding:9px 18px;border-top:1px solid var(--line);font-size:13px;position:relative}
-.q-row::before{content:"";position:absolute;left:0;top:8px;bottom:8px;width:3px;border-radius:0 3px 3px 0;background:var(--sev)}
+.q-group{display:flex;align-items:center;gap:8px;padding:14px 18px 6px;border-top:1px solid var(--line);font-size:11.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.q-group .num{font-weight:600;color:var(--muted);letter-spacing:0}
+.q-group.hot{color:var(--bad)}
+.q-row{display:grid;grid-template-columns:22px 170px minmax(0,1fr) auto;align-items:center;gap:14px;padding:9px 18px;font-size:13.5px}
+.q-row + .q-row{border-top:1px dashed var(--line)}
+.q-ch{margin-left:8px;font-size:11.5px;color:var(--muted)}
+.q-act{display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:600;color:var(--accent-ink);white-space:nowrap;padding:4px 6px;border-radius:7px}
+.q-act:hover{background:var(--accent-soft)}
+.hlt{display:inline-flex;align-items:center;gap:7px}
+.hdot{width:8px;height:8px;border-radius:50%;flex:none}
+.pend-t{font-size:12.5px;color:var(--muted-2);white-space:nowrap}
+.pend-t b{color:var(--ink);margin-right:6px}
 .q-row.done{opacity:.5}
 .q-row.done .q-text{text-decoration:line-through}
 .q-more{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;padding:10px;border-top:1px solid var(--line);font-size:12.5px;font-weight:600;color:var(--accent-ink)}
@@ -417,9 +427,9 @@ table.tbl{width:100%;border-collapse:collapse;font-size:13px}
 .q-check{width:20px;height:20px;border-radius:6px;border:1.5px solid var(--line-2);display:grid;place-items:center;color:var(--on-good)}
 .q-check.on{background:var(--good);border-color:var(--good)}
 .q-client{font-weight:600;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.q-text{display:flex;align-items:center;gap:7px;color:var(--muted-2);min-width:0}
-.q-acts{justify-self:end}
-@media (max-width:900px){.q-row{grid-template-columns:22px minmax(0,1fr) auto;row-gap:4px}.q-row .pill{grid-column:2}.q-client{grid-column:2/-1}.q-text{grid-column:2/-1}.q-acts{grid-column:3;grid-row:1}}
+.q-text{color:var(--ink-2,var(--muted-2));min-width:0}
+.q-row .q-act{justify-self:end}
+@media (max-width:900px){.q-row{grid-template-columns:22px minmax(0,1fr) auto;row-gap:2px}.q-client{grid-column:2}.q-text{grid-column:2/-1}.q-row .q-act{grid-column:3;grid-row:1}}
 .client-switch{cursor:pointer}
 .client-switch:hover{border-color:var(--accent);color:var(--accent-ink)}
 .view-seg button{display:grid;place-items:center;width:34px;padding:0}
@@ -3053,21 +3063,22 @@ function Portfolio({ chat, openClient, toast, agency, rows, user }) {
       "", "Enviado pelo Paid Manager"].join("\n");
   };
   return html`<div className="stack pf">
-    <${PageHead} title=${hi ? hi + ", esta é a sua carteira de clientes" : "Carteira de clientes"} sub=${(isReal ? rows.length + (rows.length === 1 ? " conta de anúncio" : " contas de anúncio") + (rows.every(r => r.ch === rows[0].ch) && rows[0] && CH[rows[0].ch] ? " do " + CH[rows[0].ch].label.replace(" Ads", "") : "") + " da " + agency + ", cada uma como um cliente. " : rows.length + " clientes e " + nAcc + " contas de anúncio da " + agency + ". ") + todayLine}
+    <${PageHead} title="Carteira de clientes" sub=${(isReal ? rows.length + (rows.length === 1 ? " conta de anúncio" : " contas de anúncio") + (rows.every(r => r.ch === rows[0].ch) && rows[0] && CH[rows[0].ch] ? " do " + CH[rows[0].ch].label.replace(" Ads", "") : "") + " da " + agency + ", cada uma como um cliente. " : rows.length + " clientes e " + nAcc + " contas de anúncio da " + agency + ". ") + todayLine}
       right=${html`<button className="btn btn-primary" onClick=${() => setWa(true)}><${Icon} n="send" s=${14} />Enviar relatórios da carteira</button>`} />
-    <div className="ops">${tiles.map(x => { const I = ISSUE[x.t]; const on = f === x.t; return html`<button key=${x.t} type="button" className=${"op" + (on ? " on" : "")} style=${{ "--sev": I.c }} onClick=${() => setF(on ? "all" : x.t)} aria-pressed=${on}>
-      <span className="op-top"><span className="op-ico"><${Icon} n=${I.icon} s=${15} /></span>${I.short}</span>
+    <div className="card ops">${tiles.map(x => { const I = ISSUE[x.t]; const on = f === x.t; const hot = x.t === "block" && x.n > 0; return html`<button key=${x.t} type="button" className=${"op" + (on ? " on" : "") + (hot ? " hot" : "")} onClick=${() => setF(on ? "all" : x.t)} aria-pressed=${on}>
+      <span className="op-top">${I.short}</span>
       <span className="op-n num">${x.n} <small>${x.unit}</small></span><span className="op-d">${x.d}</span></button>`; })}</div>
     <div className="card queue">
-      <div className="queue-head"><div><div className="card-title">Fila de hoje</div><div className="card-sub">${left} ${left === 1 ? "item pendente" : "itens pendentes"}${f !== "all" ? " · filtrando por " + ISSUE[f].short.toLowerCase() : ""}. O que trava entrega e queima verba vem primeiro.</div></div>
+      <div className="queue-head"><div><div className="card-title">Fila de hoje</div><div className="card-sub">${left} ${left === 1 ? "pendente" : "pendentes"}${f !== "all" ? " · " + ISSUE[f].short.toLowerCase() : ""}, em ordem de impacto.</div></div>
         ${f !== "all" ? html`<button className="link-btn" onClick=${() => setF("all")}>Ver tudo</button>` : null}</div>
-      ${queue.slice(0, more || f !== "all" ? 99 : 7).map(i => { const I = ISSUE[i.t]; const ok = done[i.key]; return html`<div key=${i.key} className=${"q-row" + (ok ? " done" : "")} style=${{ "--sev": I.c }}>
+      ${(() => { const vis = queue.slice(0, more || f !== "all" ? 99 : 7); const nOf = t => queue.filter(q => q.t === t && !done[q.key]).length; return vis.map((i, k) => { const I = ISSUE[i.t]; const ok = done[i.key]; const head = !ok && (k === 0 || vis[k - 1].t !== i.t || done[vis[k - 1].key]); return html`<${Fragment} key=${i.key}>
+        ${head ? html`<div className=${"q-group" + (i.t === "block" ? " hot" : "")}>${I.label}<span className="num">${nOf(i.t)}</span></div>` : null}
+        <div className=${"q-row" + (ok ? " done" : "")}>
         <button type="button" className=${"q-check" + (ok ? " on" : "")} onClick=${() => setDone({ ...done, [i.key]: !ok })} aria-label=${ok ? "Marcar como pendente" : "Marcar como feito"}>${ok ? html`<${Icon} n="check" s=${13} />` : null}</button>
-        <span className=${"pill " + I.pill}><${Icon} n=${I.icon} s=${12} />${I.label}</span>
         <span className="q-client">${i.client}</span>
-        <span className="q-text">${i.ch ? chIcon(i.ch) : null}${i.text}</span>
-        <span className="q-acts"><button className="btn btn-sm btn-line" onClick=${() => openClient(i.cid, i.go)}>${i.act}<${Icon} n="arrowR" s=${13} /></button></span>
-      </div>`; })}
+        <span className="q-text">${i.text}${i.ch ? html`<span className="q-ch">${CH[i.ch].label.replace(" Ads", "")}</span>` : null}</span>
+        <button type="button" className="q-act" onClick=${() => openClient(i.cid, i.go)}>${i.act}<${Icon} n="arrowR" s=${13} /></button>
+      </div><//>`; }); })()}
       ${f === "all" && queue.length > 7 ? html`<button className="q-more" onClick=${() => setMore(!more)}>${more ? "Mostrar menos" : "Mostrar mais " + (queue.length - 7) + " itens"}<span style=${{ display: "grid", transform: more ? "rotate(180deg)" : "none" }}><${Icon} n="chevD" s=${13} /></span></button>` : null}
     </div>
     <div style=${{ display: "flex", gap: 10, flexWrap: "wrap", alignItems: "center", justifyContent: "space-between" }}>
@@ -3077,16 +3088,16 @@ function Portfolio({ chat, openClient, toast, agency, rows, user }) {
     <div className="card card-pad"><div className="tbl-wrap" style=${{ marginTop: -18 }}><table className="tbl camp-tbl">
       <thead><tr><th>Cliente</th><th>Contas de anúncio</th><th className="r">Gasto ontem</th><th>ROAS 30d x meta</th><th>Ritmo do mês</th><th>Saúde</th><th>Pendências</th><th></th></tr></thead>
       <tbody>${list.map(r => html`<${Fragment} key=${r.id}><tr>
-          <td style=${{ boxShadow: "inset 3px 0 0 var(--" + healthCls(r.health) + ")" }}><span className="cname">${r.name}</span><span className="rec-why">${r.seg}</span></td>
+          <td><span className="cname">${r.name}</span><span className="rec-why">${r.seg}</span></td>
           <td><button type="button" className="acc-btn" onClick=${() => setExp({ ...exp, [r.id]: !exp[r.id] })} aria-expanded=${!!exp[r.id]}>
             ${r.chs.map(c => html`<span key=${c} className="acc-chip">${chIcon(c)}${CH[c].label.replace(" Ads", "")}${r.accounts.find(a => a.ch === c).issue ? html`<span className="acc-alert" title="Conta com problema"></span>` : null}</span>`)}
             <span style=${{ display: "grid", transform: exp[r.id] ? "rotate(180deg)" : "none" }}><${Icon} n="chevD" s=${13} /></span></button></td>
           <td className="r num">${brl(r.yday)}<span className="rec-why" style=${{ textAlign: "right", whiteSpace: "nowrap" }}>${r.live ? "no mês " + brl(r.spent) : "de " + brl(r.dayBudget) + "/dia"}</span></td>
           <td><span style=${{ display: "inline-flex", alignItems: "center", gap: 8 }}><${RoasBar} roas=${r.t.roas} target=${r.target} /><b className="num" style=${{ color: !fin(r.t.roas) ? "var(--muted)" : r.t.roas >= r.target ? "var(--good)" : "var(--bad)" }}>${xroas(r.t.roas)}</b></span><span className="rec-why">meta ${xroas(r.target)}</span></td>
           <td>${r.live ? html`<span style=${{ color: "var(--muted)" }}>—</span><span className="rec-why">Sem orçamento mensal definido</span>` : html`<span style=${{ display: "inline-flex", alignItems: "center", gap: 8 }}><${PaceBar} pace=${r.pace} /><span className="num" style=${{ fontWeight: 600, color: Math.abs(r.over) > .2 ? "var(--warn)" : "var(--ink)" }}>${pct(r.pace, 0)}</span></span><span className="rec-why">${kfmt(r.spent)} de ${kfmt(r.budget)}</span>`}</td>
-          <td><span className=${"pill pill-" + healthCls(r.health)}>${r.health}</span></td>
-          <td><span className="pend">${Object.keys(ISSUE).filter(t => r.issues.some(i => i.t === t)).map(t => html`<span key=${t} className=${"pill " + ISSUE[t].pill} title=${r.issues.filter(i => i.t === t).map(i => i.text).join(" · ")}><${Icon} n=${ISSUE[t].icon} s=${11} />${r.issues.filter(i => i.t === t).length}</span>`)}</span></td>
-          <td><button className="btn btn-sm btn-primary" onClick=${() => openClient(r.id)}>Entrar<${Icon} n="arrowR" s=${13} /></button></td>
+          <td><span className="hlt"><span className="hdot" style=${{ background: "var(--" + healthCls(r.health) + ")" }}></span><b className="num">${r.health}</b></span></td>
+          <td>${(() => { const n = r.issues.length; if (!n) return html`<span style=${{ color: "var(--muted)" }}>—</span>`; const top = r.issues.slice().sort((a, b) => ISSUE[a.t].rank - ISSUE[b.t].rank)[0]; return html`<span className="pend-t" title=${r.issues.map(i => i.text).join(" · ")}><b className="num">${n}</b>${n === 1 ? "pendência" : "pendências"}</span><span className="rec-why">${n === 1 ? ISSUE[top.t].label : "a principal: " + ISSUE[top.t].label.toLowerCase()}</span>`; })()}</td>
+          <td><button className="q-act" onClick=${() => openClient(r.id)}>Abrir<${Icon} n="arrowR" s=${13} /></button></td>
         </tr>
         ${exp[r.id] ? html`<tr className="confirm-row"><td colSpan="8"><div className="acc-list">${r.accounts.map(a => html`<div key=${a.ch} className="acc-item">${chIcon(a.ch)}<b>${CH[a.ch].label}</b><span className="mono" style=${{ color: "var(--muted)" }}>${a.id}</span><span style=${{ color: "var(--muted)", fontSize: 12 }}>via ${a.parent}</span>
           ${a.issue ? html`<span className=${"pill " + ISSUE[a.issue.t].pill}>${a.issue.text}</span>` : html`<span className="pill pill-good"><span className="dot"></span>Entregando</span>`}</div>`)}</div></td></tr>` : null}
